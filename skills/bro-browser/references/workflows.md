@@ -91,13 +91,14 @@ scripts/bro-call.mjs browser.flow.start '{"url":"https://example.com","active":f
 3. Observe the page:
 
 ```bash
-scripts/bro-call.mjs browser.flow.observe '{"sessionId":"SESSION_ID","mode":"text"}'
+scripts/bro-call.mjs browser.flow.observe '{"sessionId":"SESSION_ID","mode":"a11y"}'
 ```
 
 4. Act with ordered steps:
 
 ```bash
-scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type":"click","css":"button[type=submit]"},{"type":"wait","ms":500},{"type":"read_text"}]}' --json
+# Substitute the actual ref from the preceding observation, after authorization.
+scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type":"click","refId":"OBSERVED_BUTTON_REF"},{"type":"read_text"}]}' --json
 ```
 
 5. Finish even if a step failed:
@@ -106,14 +107,38 @@ scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type
 scripts/bro-call.mjs browser.flow.finish '{"sessionId":"SESSION_ID","cleanup":true}'
 ```
 
-Use `mode:"a11y"` when visible text is insufficient to identify controls. Ask for explicit confirmation before a flow submits data or changes user state.
+In v1.1.0+, a11y is the default and includes frame/Shadow DOM controls. Use refs directly for iframe actions, without manual frame lookup. Ask for confirmation before submitting data or changing user state. A new a11y snapshot replaces old refs; `read_text` does not. Click dispatch is not application-level confirmation: verify the actual result.
 
-For iframe interaction, list frames using the flow's tab ID, then pass the child frame ID to each relevant step:
+For deliberate CSS/eval/frame-text operations only, list frames and pass the frame ID:
 
 ```bash
 scripts/bro-call.mjs frames_list '{"tabId":123}' --json
 scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type":"fill","css":"#name","value":"Alice","frameId":"FRAME_ID"},{"type":"click","css":"#submit","frameId":"FRAME_ID"},{"type":"read_text","frameId":"FRAME_ID"}]}' --json
 ```
+
+## Scroll and Verify in One Flow Call
+
+After observing the scrollable region, reuse its actual ref and combine known
+stages rather than spending one model turn per scroll/read. The example below
+is for main-frame visible status; adapt the readiness check to the real task.
+
+```bash
+scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[
+  {"type":"scroll","refId":"OBSERVED_PANEL_REF","direction":"down","amount":100},
+  {"type":"read_text"},
+  {"type":"scroll","refId":"OBSERVED_PANEL_REF","direction":"down","amount":10000},
+  {"type":"read_text"},
+  {"type":"scroll","refId":"OBSERVED_PANEL_REF","direction":"down","amount":100},
+  {"type":"read_text"}
+]}' --json
+```
+
+Scrolling brings the target forward and waits for real rendering frames. Check
+both the measured movement/boundary result and the visible application result.
+Do not synthesize scroll events, add fixed sleeps to hide stale UI, or call an
+internal offset "observed UI text". Async network-loaded content still needs an
+explicit visible readiness condition. Ref steps cannot be reused in
+`browser.batch.flow`, because that facade creates different tabs.
 
 ## Multi-Tab Session Lifecycle
 
@@ -184,7 +209,7 @@ scripts/bro-call.mjs browser.network.capture '{"url":"http://127.0.0.1:3000","co
 
 These calls own setup and cleanup and do not rely on Manifest V3 monitor state surviving model think time. Use raw console/network primitives only when inspecting an already-running monitor is explicitly required.
 
-For visual QA, `computer` screenshots remain background-capable and report CSS viewport/device-scale guidance. Real mouse/keyboard input activates and focuses the target tab/window.
+For visual QA, `computer` screenshots remain background-capable and report CSS viewport/device-scale guidance. Ref click/scroll and real mouse/keyboard input activate and focus the target tab/window.
 
 ## Cleanup
 

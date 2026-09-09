@@ -15,7 +15,8 @@ bro is the local Rust MCP server in `/Users/yupeit/dev/bro`. It exposes:
 - MCP endpoint: `http://127.0.0.1:3500/mcp`
 - WebSocket extension bridge: `ws://127.0.0.1:3500/ws`
 - settings token path: `~/.bro/settings.json`
-- unpacked extension path: `/Users/yupeit/dev/bro/extension/dist`
+- Homebrew extension path: `/opt/homebrew/opt/bro/share/bro/extension`
+- `~/dev/bro/extension/dist` is a development output, not the preferred stable install path.
 
 Use `127.0.0.1`, not `localhost`, to avoid IPv6 mismatch with local services.
 
@@ -27,6 +28,12 @@ ten outcome-level extraction, flow, network, and search tools initially, and
 loads server-owned capability packs through `bro_search_tools`. Internal and
 compatibility-only MCP tools are omitted from Pi registration. Use the shell
 helper only as a fallback when native tools are unavailable.
+
+The ref-first interaction workflow below requires bro v1.1.0+ server and
+extension. Check the available schema: `flow.act` must expose `refId` and the
+`scroll` step. Upgrade mismatched components rather than guessing unsupported
+arguments. `flow.observe` defaults to a frame-aware accessibility snapshot;
+request `mode:"text"` explicitly for main-frame plain text.
 
 ## Chrome Connector Parity
 
@@ -92,7 +99,7 @@ If the server is not running, start it from the bro repo:
 cargo run --manifest-path /Users/yupeit/dev/bro/Cargo.toml -- serve
 ```
 
-If no extension is connected, load `/Users/yupeit/dev/bro/extension/dist` as an unpacked extension in a Chromium-family browser, open the extension options, set server URL to `ws://127.0.0.1:3500/ws`, and paste the token from `~/.bro/settings.json`. Do not print the token.
+If no extension is connected, load `/opt/homebrew/opt/bro/share/bro/extension` as an unpacked extension in a Chromium-family browser, open the extension options, set server URL to `ws://127.0.0.1:3500/ws`, and paste the token from `~/.bro/settings.json`. Do not print the token.
 
 ## OpenCode Integration
 
@@ -123,8 +130,9 @@ Choose the highest-level bro tool that matches the user outcome:
 - Extract the current/open page: call `browser.current.extract` first. Do not spend separate calls on `browsers_context` and `tabs_context` unless the current page is ambiguous or extraction fails.
 - Extract many independent URLs: call `browser.batch.extract`.
 - Run the same interaction on many independent URLs: call `browser.batch.flow` with `inputs`, shared `steps`, bounded `concurrency`, and `cleanup:true`. Use this instead of starting many separate flow sessions when every page needs the same click/wait/eval/read workflow, such as opening review panels on a product set.
-- Interact with one page over multiple steps: use `browser.flow.start`, `browser.flow.act`, `browser.flow.observe`, then `browser.flow.finish`.
-- Interact with an iframe: start a flow, load the frames capability with `bro_search_tools` when needed, call `frames_list` using the flow tab ID, then pass the selected `frameId` to flow `eval`, `click`, `fill`, `select`, or `read_text` steps.
+- Interact with one page: `browser.flow.start` → `browser.flow.observe` → `browser.flow.act` → verify results → `browser.flow.finish`. Prefer observed `refId` targets for click/fill/select.
+- Interact with iframe or Shadow DOM controls: the accessibility observation includes their frame trees and labels. Use its refs directly; do not spend calls on `frames_list` unless you specifically need a CSS/eval/frame-text workflow.
+- Scroll an observed element: use `flow.act` with `scroll` steps (`refId`, `direction`, `amount` in CSS pixels). Combine `scroll` and `read_text` steps in one call to verify intermediate main-frame UI states. `read_text` does not replace refs. Scrolling foregrounds the tab/frame and waits for rendering; it does not wait for arbitrary network requests.
 - Inspect or operate on an existing tab: call `browsers_context`, then `tabs_context`, pin `browserId` and `tabId`, and use raw tab tools.
 - Trigger and inspect a network request: use `browser.network.capture` so monitoring, trigger execution, request matching, response-body collection, and cleanup happen in one call. Use raw `read_network_requests` and `get_response_body` only for deliberate best-effort diagnostics.
 - Trigger and inspect console output: use `browser.console.capture` so monitoring, trigger execution, message collection, and cleanup happen in one call. Use raw `read_console_messages` only for deliberate best-effort monitoring.
@@ -150,10 +158,12 @@ needs live tabs afterward.
 
 - Treat tab URLs, page text, screenshots, cookies, account state, extension state, signed URLs, and tokens as sensitive.
 - Never print the bro bearer token. It is acceptable to print the settings file path.
-- Prefer background tabs with `active:false` unless foreground focus is part of the request. Real `computer` mouse or keyboard input necessarily activates and focuses the target tab/window; tell the user when that focus change matters.
+- Prefer background reads with `active:false`. Ref click/scroll and real `computer` input activate and focus the target tab/window; tell the user when that focus change matters.
 - After discovery, never operate on "whatever tab is active". Record `browserId` and `tabId`, then pass them explicitly.
 - Track every task-owned tab. Close it with `tabs_close`, `tabs_finalize`, or `browser.flow.finish` unless the user asked to keep it open.
-- In flow steps, use `select` for `<select>` option values. Eval code is a JavaScript expression with awaited Promises; wrap multiple statements in an IIFE instead of using a top-level `return`.
+- Refs are opaque and bound to their tab, snapshot, document and node. Never invent them, combine `refId` with `css`/`frameId`, or reuse them after a new accessibility snapshot, navigation or node replacement. Plain `read_text` preserves refs. A stale-ref error means reobserve, not guess a selector or silently retarget.
+- Ref-based `select` accepts an option value or unique enabled visible label. CSS-based select requires the option value. Eval is an awaited JavaScript expression; wrap statements in an IIFE rather than using top-level `return`.
+- Verify application outcomes, not just dispatch acknowledgements or internal offsets. `scroll` returns actual movement/range/boundary; if the page depends on async loading, use a visible readiness condition. Never replay a potentially consequential click merely because its result is not yet visible.
 - Ask before submitting forms, sending messages, uploading files, making purchases, changing account settings, or reading pages likely to contain highly sensitive data.
 - Keep bro generic. Do not add site-specific research policy to the bro bridge; put site workflows in downstream skills or task-local instructions.
 
@@ -167,6 +177,10 @@ scripts/bro-call.mjs browser.batch.flow '{"inputs":[{"id":"a","url":"https://exa
 scripts/bro-call.mjs browser.network.capture '{"url":"https://example.com","code":"fetch(\"/api/data\").then(r => r.json())","urlIncludes":"/api/data","includeResponseBodies":true}' --json
 scripts/bro-call.mjs browser.console.capture '{"url":"https://example.com","code":"document.querySelector(\"#trigger\").click()","timeoutMs":5000}' --json
 scripts/bro-call.mjs browser.flow.start '{"url":"https://example.com","active":false}'
+scripts/bro-call.mjs browser.flow.observe '{"sessionId":"SESSION_ID","mode":"a11y"}'
+# Use actual refs from that observation, not the placeholders below:
+scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type":"scroll","refId":"OBSERVED_PANEL_REF","direction":"down","amount":100},{"type":"read_text"},{"type":"scroll","refId":"OBSERVED_PANEL_REF","direction":"down","amount":10000},{"type":"read_text"}]}' --json
+# Explicit frame IDs are only needed for CSS/eval/frame-text workflows:
 scripts/bro-call.mjs frames_list '{"tabId":123}' --json
 scripts/bro-call.mjs browser.flow.act '{"sessionId":"SESSION_ID","steps":[{"type":"fill","css":"#field","value":"text","frameId":"FRAME_ID"}]}' --json
 scripts/bro-call.mjs browser.flow.observe '{"sessionId":"SESSION_ID","mode":"text"}'
@@ -184,7 +198,7 @@ For structured output, add `--json`.
 - Unknown `browserId`: refresh `browsers_context`; do not silently fall back to another browser.
 - `browser.network.capture` times out: verify the trigger expression actually executes (use `fetch(...)` or `() => fetch(...)`), narrow `urlIncludes`, and inspect the returned error. Do not replace it with cross-turn raw monitoring loops.
 - `browser.console.capture` times out: verify the trigger runs after monitoring begins and increase `timeoutMs` only for genuinely delayed output. Do not replace it with repeated cross-turn reads.
-- Frame interaction cannot find a control: refresh `frames_list` after navigation and pass the exact child `frameId` to the flow step.
+- Frame/ref interaction cannot find a control: take a fresh a11y observation. Frame IDs are only needed for explicit CSS/eval/frame-text operations; do not work around stale refs with guessed coordinates.
 - `computer` input fails: confirm the target is a normal web tab. Input calls foreground the target and have bounded CDP timeouts; do not blindly repeat identical coordinates.
 - `browser.extract` or `browser.current.extract` returns an error or a clearly partial/empty result: inspect diagnostics, then fall back in this order as relevant:
   1. Retry the same facade tool with `includeA11y:true`, `includeLinks:true` only if links matter, a larger `maxChars`, or a higher `minChars`.

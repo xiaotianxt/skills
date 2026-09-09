@@ -31,7 +31,7 @@ Prefer facade tools before raw extension tools. They encode bro's cleanup, bound
 - Use for multiple independent URLs that need the same ordered interaction, such as opening the same modal on every product page and reading structured page data.
 - Provide either `urls` or `inputs`; do not provide both.
 - Required: `steps`.
-- Step types are the same as `browser.flow.act`: `goto`, `eval`, `click`, `fill`, `select`, `wait`, and `read_text`.
+- Step types: `goto`, `eval`, CSS-based `click`/`fill`/`select`, `wait`, and `read_text`. These newly created tabs have no prior snapshot refs; do not pass `refId` or ref-only `scroll` steps.
 - Defaults: `concurrency:6`, `timeoutMs:12000` per URL, `cleanup:true`, `active:false`.
 - Prefer this over many separate `browser.flow.start` + `browser.flow.act` + `browser.flow.finish` calls when the per-page workflow is identical.
 
@@ -57,13 +57,17 @@ Prefer facade tools before raw extension tools. They encode bro's cleanup, bound
 `browser.flow.observe`
 
 - Required: `sessionId`.
-- `mode:"text"` by default; use `mode:"a11y"` for controls and labels.
+- v1.1.0+: `mode:"a11y"` by default, including iframe trees and Shadow DOM labels. Use `mode:"text"` explicitly for main-frame plain text.
+- A new a11y observation replaces previous refs for this tab.
 
 `browser.flow.act`
 
 - Required: `sessionId`, `steps`.
-- Step types: `goto`, `eval`, `click`, `fill`, `select`, `wait`, `read_text`.
-- For iframe work, call `frames_list` and pass its `frameId` to eval, click, fill, select, or read_text.
+- Step types: `goto`, `eval`, `click`, `fill`, `select`, ref-only `scroll`, `wait`, `read_text`.
+- Prefer latest-snapshot `refId` for click/fill/select; refs identify their own frame. Do not combine with CSS/frameId. Ref select accepts an option value or unique visible label.
+- `scroll` requires `refId`, with direction up/down/left/right and amount 1–10000 CSS pixels (defaults: down/400). It foregrounds the target and synchronizes rendering; the result includes actual before/after offsets, delta, moved and boundary.
+- Batch `scroll → read_text → scroll → read_text` when stages are known. `read_text` does not replace refs, so no new discovery/observation call is needed between these steps.
+- Use `frames_list` only for deliberate CSS/eval/frame-text workflows. `read_text` without frameId reads the main frame.
 - Stops at first failed step and returns prior step results plus failure location.
 
 `browser.flow.finish`
@@ -84,11 +88,12 @@ Use raw tools when operating on an existing tab, debugging, uploading, or using 
 - `tabs_close`: close a known tab ID.
 - `navigate`: navigate a known tab.
 - `get_page_text`: compatibility/internal text primitive; prefer extraction or flow tools.
-- `read_page`: read the accessibility tree.
-- `find`: find an accessible element by description.
-- `click_element`: click a `refId`.
-- `fill_element`: clear and type into a `refId`.
-- `form_input`: set an input value by `refId`.
+- `read_page`: native frame-aware accessibility snapshot; default all/compact, depth 20, 16000 chars. A new snapshot replaces old refs.
+- `find`: find accessible elements by description; also creates a new snapshot.
+- `click_element`: trusted click at the exact ref; foregrounds the target and checks actionability. Observe the application result.
+- `fill_element` / `form_input`: native setters and composed events using the document-bound ref; select values or unique visible labels are supported.
+- `scroll_element`: measured ref scrolling with foreground/render preparation; prefer flow scroll/read_text batching for multi-step tasks.
+- `get_element_info`: bounded JSON details and actual scroll offsets; geometry is frame-local, not top-level computer coordinates.
 - `frames_list`: list frame IDs for frame-aware flow steps.
 - `javascript_tool`: evaluate page JavaScript, optionally in a frame ID.
 - `read_console_messages`: best-effort cross-turn console primitive; prefer `browser.console.capture`.
@@ -117,7 +122,9 @@ Use `--json` when you need `sessionId`, structured diagnostics, or exact result 
 - `No browsers connected`: the server is up but no extension authenticated over `/ws`.
 - `Browser ... not found`: refresh `browsers_context`; never silently retarget.
 - `requires tabId`: choose a tab first with `tabs_context` or create one with `tabs_create`.
-- Frame element not found: refresh `frames_list` after navigation and pass the exact child `frameId` to a flow step.
+- Stale/unknown ref or frame element not found: reobserve a11y; do not guess replacement refs. Use frames_list only when explicitly targeting CSS/eval/frame-text contexts.
+- Scroll moved=false with boundary=true: no movement was needed/possible at that boundary. boundary=null means an unsupported writing-mode origin; do not invent a limit.
+- Internal scroll offsets are not a substitute for visible application state. Rendering synchronization does not settle arbitrary network requests; use a task-specific visible condition.
 - CDP input timeout: do not repeat identical coordinates; confirm the target is a normal web tab and account for the screenshot's CSS-pixel/device-scale guidance.
 - `partial`: extraction produced some data but readiness did not meet quality thresholds; inspect diagnostics and retry with a better method.
 - Missing `~/.bro/settings.json`: bro has not initialized local state.
