@@ -14,6 +14,8 @@ python3 /path/to/learn/scripts/learning_log.py --root /exact/study/workspace att
 
 This preserves existing Typst content as a legacy baseline and adds live views backed by `learning-log/events.json` and `learning-log/view.typ`. It is safe to repeat. Do not use on the project parent when learning lives in a subdirectory. Do not delete legacy records: they remain historical evidence, not structured events. `context` explicitly reminds you to consult them. Import a legacy error only when you need to update it: use its existing ID, supply correction/action, and cite the baseline. Never invent original quotes, review dates, or scores from a summary.
 
+For a user-authorized full migration, first archive original logs byte-for-byte under `learning-log/legacy/` with hashes and a `learning-log/README.md` source map. Import only evidenced history, labeling summaries, unknown dates/session boundaries, and old closure-rule conflicts explicitly. Thin Typst entrypoints may then replace the inline legacy baseline; retain the `// learn-log: managed view` marker so repeated attach does not rewrap them. Keep teaching notes separate from personal assessment events. Never treat an import as a new learner attempt or independent review.
+
 New workspaces are attached by the initializer. Old workspaces are opt-in. Keep the `learning-log/` directory with the Typst files when copying or compiling; there are no runtime links to the installed skill.
 
 ## Record one meaningful learning event

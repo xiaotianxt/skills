@@ -155,7 +155,7 @@ def context(root, limit, unit):
                 current['evidence_event'] = event['id']
             current.update(unit=event['unit'], event=event['id'])
     recent = [e for e in data if not unit or e['unit'] == unit]
-    return {'legacy': 'Read legacy baseline in tasklog.typ/errorlog.typ for pre-adoption evidence and errors not yet imported.',
+    return {'legacy': 'For pre-adoption evidence, consult learning-log/README.md and learning-log/legacy/ if present; otherwise read legacy sections in tasklog.typ/errorlog.typ. Imported state does not require rereading the whole archive.',
             'units': {k: v for k, v in units.items() if not unit or k == unit},
             'errors': [e for e in errors.values() if e['status'] != 'closed' and (not unit or e['unit'] == unit)],
             'recent': recent[-limit:] if limit else []}

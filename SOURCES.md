@@ -19,7 +19,7 @@ are installed separately via skills.sh and not vendored in this repo.
 | `gradescope` | Created in this repo for read-only inspection of authenticated Gradescope pages |
 | `gws` | Created in this repo as Google Workspace CLI (Calendar, Gmail, Drive, Docs) governance guidance |
 | `gws-shared` | Created in this repo as shared auth and safety guidance for upstream `gws-*` skills |
-| `learn` | Created in this repo as evidence-based learning workflow guidance; local semantic event logger and shared Typst views added 2026-09-09 (stdlib-only, no imported code). See `skills/learn/references/logging.md`. |
+| `learn` | Created in this repo as evidence-based learning workflow guidance; local semantic event logger, shared Typst views, and evidence-preserving full-migration guidance added 2026-09-09 (stdlib-only, no imported code). See `skills/learn/references/logging.md`. |
 | `memory` | Created in this repo as local agent history search guidance across pi, codex, and opencode |
 | `ocr` | Created in this repo as OCR routing guidance |
 | `panopto` | Created in this repo for authenticated Panopto lecture archives |
