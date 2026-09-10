@@ -39,7 +39,7 @@ The script creates:
 - `materials/source-index.md` for collected sources
 - `notes/reading-sequence.md` for the first pass route
 
-If the workspace already exists, inspect `AGENTS.md`, then `tasklog.typ`, then `errorlog.typ` before teaching.
+If the workspace already exists, inspect `AGENTS.md`. If `learning-log/events.json` exists, run `scripts/learning_log.py --root WORKSPACE context --limit 3` before teaching; consult legacy logs and older evidence as needed. Otherwise read `tasklog.typ` and `errorlog.typ`, then offer/adopt semantic logging before repeated updates. Read `references/logging.md` for the command schema and legacy boundary.
 
 ## Source Collection
 
@@ -58,6 +58,8 @@ For each topic, build a source index before deep teaching:
 Use specialized skills when appropriate, for example OCR/document skills for PDFs or screenshots.
 
 ## Tracking Files
+
+For routine updates, record **one learning event** with `scripts/learning_log.py`; both Typst logs read the same store. Do not emit paired exact-text edits, rewrite summary tables, or duplicate the answer in both logs. The script handles storage, not scoring or mastery decisions. Read `references/logging.md` on first use. Preserve existing histories as legacy baselines; do not fabricate a structured backfill.
 
 Use `tasklog.typ` for:
 
@@ -96,17 +98,17 @@ For each section, chapter, lecture, or case:
 6. Ask verification questions that require retrieval and transfer, not just recognition.
 7. Stop and wait for the learner's answer in the chat. Do not imply that the agent is watching a file or background channel unless the user explicitly asked for that workflow.
 8. Score answers using the local rubric.
-9. Update `tasklog.typ`.
-10. Add or update `errorlog.typ` for every weak answer.
+9. Record the scored response once with its source, question, learner answer, feedback, and next action.
+10. Include error deltas in that same event for meaningful weak answers; both log views update together. Do not log every stylistic imperfection.
 11. Only mark a unit `done` when the learner can explain, apply, and avoid the key trap.
 
 ## Review Loop
 
 When the user asks to review, or resumes after a meaningful gap:
 
-1. Read open/review items in `errorlog.typ`.
+1. Query active errors with `learning_log.py context`; consult `errorlog.typ` for legacy errors and older review evidence.
 2. Ask questions that test the old misconception without showing the correction first.
-3. If answered correctly twice across separate reviews, mark the item `closed`.
+3. Only after two consecutive correct independent reviews in distinct study sessions, record `closed` with evidence citing both reviews. Assisted in-session transfer is progress, not a qualifying spaced review.
 4. If still weak, keep it `review` and add a sharper review action.
 
 Avoid unsolicited heavy review sessions; offer a brief review option when stale errors are visible.

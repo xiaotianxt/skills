@@ -7,6 +7,8 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from learning_log import attach, locked
+
 
 def slugify(value: str) -> str:
     out = []
@@ -41,6 +43,8 @@ def main() -> int:
     skill_dir = Path(__file__).resolve().parents[1]
     assets = skill_dir / "assets"
     root = Path(args.path).expanduser().resolve() / (args.name or slugify(args.topic))
+    if args.force and (root / 'learning-log/events.json').exists():
+        parser.error('--force would overwrite managed learning logs; use a new workspace')
     root.mkdir(parents=True, exist_ok=True)
 
     for subdir in ["materials", "notes", "cases", "outputs"]:
@@ -62,6 +66,8 @@ def main() -> int:
         text = render(template_path.read_text(), args.topic, args.goal)
         target.write_text(text)
 
+    with locked(root):
+        attach(root)
     print(root)
     return 0
 
