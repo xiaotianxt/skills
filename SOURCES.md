@@ -16,6 +16,7 @@ are installed separately via skills.sh and not vendored in this repo.
 | `gh-fix-ci` | Created in this repo as GitHub Actions PR check workflow guidance |
 | `gh-review-workflow` | Created in this repo as local GitHub review workflow guidance (originally collected from `~/.codex/skills/gh-review-workflow`) |
 | `github` | Created in this repo as GitHub triage and routing guidance |
+| `google-slides` | Created in this repo as adaptive presentation workflow guidance, informed by official Google Slides documentation; not benchmarked or tied to a single tool route |
 | `gradescope` | Created in this repo for read-only inspection of authenticated Gradescope pages |
 | `gws` | Created in this repo as Google Workspace CLI (Calendar, Gmail, Drive, Docs) governance guidance |
 | `gws-shared` | Created in this repo as shared auth and safety guidance for upstream `gws-*` skills |

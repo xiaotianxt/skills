@@ -58,6 +58,10 @@ rules, Panopto download mechanics, or Things URL details.
 - `gws` owns Google Workspace CLI operations, calendar source-of-truth decisions,
   cleanup strategy, safe write-target choice, and local macOS Calendar.app
   audits/scripts, as well as Gmail triage, reading, and drafting.
+- `google-slides` owns adaptive presentation planning, editing-route selection,
+  native-editability trade-offs, and rendered-result review. It delegates identity
+  and CLI mechanics to `gws`, and editor interaction to browser skills; it does
+  not require one fixed tool route or duplicate generated Slides API commands.
 - `gws-gmail*` owns fine-grained Gmail API leaf work through the `gws` CLI.
 - `gws-calendar*` owns fine-grained Google Calendar API leaf work through the `gws` CLI.
 
