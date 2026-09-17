@@ -1,11 +1,13 @@
 ---
 name: 1password
-description: "Use when Codex needs to work with 1Password or the `op` CLI: reading a specific secret reference, injecting API keys or credentials into local commands, using `op run` or `op inject`, checking 1Password CLI auth state, handling `API_CREDENTIAL` items, creating or updating 1Password items, or deciding how to keep secrets out of code, logs, shell history, issues, PRs, and final responses."
+description: "Use when an agent needs website login through the 1Password browser extension, native UI autofill, user-assisted unlock/MFA, or work with 1Password or the `op` CLI: reading a specific secret reference, injecting API keys or credentials into local commands, using `op run` or `op inject`, checking 1Password CLI auth state, handling `API_CREDENTIAL` items, creating or updating 1Password items, or deciding how to keep secrets out of code, logs, shell history, issues, PRs, and final responses."
 ---
 
 # 1Password
 
-Use the local 1Password CLI only for scoped 1Password work. For local machine-only API keys on this Mac, prefer macOS Keychain through `keychain-secret` and use 1Password as an import/fallback source. Keep workflows local and avoid exposing secret values to chat, logs, files, source control, or command history.
+For website login through the 1Password extension, read [references/browser-login.md](references/browser-login.md): use scoped autofill with bro for web pages and native macOS UI for extension controls, leaving unlock/MFA approval to the user. Never extract a password just to fill a login form.
+
+Use the local 1Password CLI only for scoped secret-management work. For local machine-only API keys on this Mac, prefer macOS Keychain through `keychain-secret` and use 1Password as an import/fallback source. Keep workflows local and avoid exposing secret values to chat, logs, files, source control, or command history.
 
 ## Default Rules
 
@@ -79,6 +81,8 @@ Do not ask the user to paste secret values into chat. If CLI item creation is re
 Use the 1Password app when practical. If CLI is necessary, use a short-lived local JSON template or stdin flow, set restrictive file permissions, and delete any plaintext temporary file immediately after use.
 
 ## When To Load References
+
+- Read `references/browser-login.md` for extension UI login, autofill, locked vaults, or bro errors mentioning `chrome-extension://`. It documents the browser/native UI boundary and the current verification limits.
 
 - Read `references/op-cli.md` for concrete `op read`, `op run`, `op inject`, auth, and account-selection patterns.
 - Read `references/item-management.md` before creating, editing, copying, or exporting 1Password items.
