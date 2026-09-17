@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from email.message import Message
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import unquote, urlencode, urlparse
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -215,14 +215,14 @@ def extension_for(slide: dict, info: dict) -> str:
     return {"pdf": ".pdf", "audio": ".mp3", "video": ".mp4"}.get(slide.get("type"), "")
 
 
-def download(urls: list[str], destination: Path, headers: dict, expected_size: int | None) -> dict:
+def download(urls: list[str], destination: Path, headers: dict, expected_size: int | None, data: bytes | None = None) -> dict:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(destination.name + ".part")
     temporary.unlink(missing_ok=True)
     last_error = "download failed"
     for url in urls:
         try:
-            request = Request(url, headers={**headers, "User-Agent": "edstem-course-materials/1"})
+            request = Request(url, data=data, headers={**headers, "User-Agent": "edstem-course-materials/1"})
             with urlopen(request, timeout=90) as response, temporary.open("wb") as output:
                 content_type = response.headers.get_content_type()
                 if destination.suffix.lower() in DIRECT_EXTENSIONS and content_type == "text/html":
@@ -322,7 +322,7 @@ def run(course: str, destination_arg: str | None) -> int:
         path_owners[relative_string] = key
         return relative_string
 
-    def sync(key: str, relative: Path, urls: list[str], source: object, headers: dict, size: int | None) -> None:
+    def sync(key: str, relative: Path, urls: list[str], source: object, headers: dict, size: int | None, data: bytes | None = None) -> None:
         nonlocal downloaded, skipped
         relative_string = claim_path(key, relative)
         source_fingerprint = fingerprint(source)
@@ -339,7 +339,7 @@ def run(course: str, destination_arg: str | None) -> int:
             print(f"SKIP {relative_string}")
             return
         try:
-            result = download(urls, local, headers, size)
+            result = download(urls, local, headers, size, data)
             current[key] = {
                 "path": relative_string,
                 "fingerprint": source_fingerprint,
@@ -450,18 +450,17 @@ def run(course: str, destination_arg: str | None) -> int:
             else:
                 links.append({"resource_id": resource_id, "title": name, "type": "resource-link", "url": resource["link"]})
             continue
-        encoded_name = quote(name, safe="")
-        urls = [
-            f"{api.base}/resources/{resource_id}/download/{encoded_name}?dl=1",
-            f"{api.base}/resources/{resource_id}/download?dl=1",
-        ]
+        # Match Ed's downloadResource: a form POST, not the JSON API's GET.
+        # Keep the token in the body, never in URLs or cross-origin headers.
+        urls = [f"{api.base}/resources/{resource_id}/download?dl=1"]
         sync(
             key,
             Path("resources") / category / name,
             urls,
             resource_source(resource),
-            api.headers,
+            {},
             resource.get("size"),
+            urlencode({"_token": token}).encode(),
         )
 
     stale = sorted(set(old_files) - set(current))
