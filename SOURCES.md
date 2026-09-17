@@ -7,7 +7,7 @@ are installed separately via skills.sh and not vendored in this repo.
 
 | Skill | Source |
 | --- | --- |
-| `1password` | Created in this repo for scoped secret management and browser-extension autofill; native UI workflow documents bro/Chrome boundaries and verification limits |
+| `1password` | Created in this repo for scoped secret management and browser-extension autofill; includes a verified Helium inline-autofill login, Chromium/bro boundary research, and explicit verification limits |
 | `bro-browser` | Created in this repo for the local bro browser MCP workflow |
 | `canvas` | Created in this repo as the local source of truth, including its bundled Canvas API and incremental course-sync CLI |
 | `design-decisions` | Created in this repo as structured design-decision guidance, distilled from CMU 15-410's trade-off matrix method |

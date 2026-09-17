@@ -38,7 +38,9 @@ peekaboo window list --app "$BROWSER_BUNDLE_ID" --json
 ```
 
 Discover the actual browser rather than assuming Google Chrome, Arc, or Chrome
-for Testing. Pin its app/PID and exact window ID and reconcile the visible tab
+for Testing. Include Helium (`net.imput.helium`); a hardcoded browser-name filter
+previously missed the user's real browser and incorrectly reported no windows.
+Pin its app/PID and exact window ID and reconcile the visible tab
 with bro's target. Native window IDs and bro tab IDs are different namespaces.
 If inventory is empty/partial or the intended window is not identifiable, stop
 and ask the user to bring the target browser window onscreen. Do not click an
@@ -64,16 +66,10 @@ Before that capture, set `PRIVATE_TMP` to a mode-0700 directory made with
 `mktemp -d "${TMPDIR:-/tmp}/1password-ui.XXXXXX"` and install an EXIT trap to
 remove it. Process the raw AX JSON locally without printing field values. If
 sanitization cannot confidently exclude sensitive values, ask the user to select
-the matching login manually. Use explicit cleanup. Do not use Peekaboo `--analyze`, remote AI, screen-wide
-captures, or password-manager screenshots. If a safe AX label cannot be obtained,
-ask the user to open/select the extension UI rather than exporting vault content.
-If a native popup appears as a separate window, rediscover its owner and window
-ID; do not reuse the page's element IDs. If it is not exposed, report that boundary.
+the matching login manually. Use explicit cleanup. Do not use Peekaboo `--analyze`, remote AI, screen-wide captures, or vault/item-detail screenshots. For an explicitly authorized login test, if AX cannot expose the inline button, an exact-window login-page capture may be processed entirely locally with macOS Vision OCR. Emit only allowlisted control labels and coordinates, never the raw screenshot, usernames, passwords, or OTPs. Delete captures immediately and stop capturing once navigation leaves the public login page. If a native popup appears as a separate window, rediscover its owner and window ID; do not reuse the page's element IDs. If no unique safe target is found, stop rather than guessing.
 
 1. Identify the exact login origin (including the legitimate SSO redirect).
-2. Open the observed 1Password toolbar button or inline suggestion. Prefer a
-   visible button over assuming a keyboard shortcut or invoking Quick Access,
-   which is a different UI. Read the current UI again after opening.
+2. Prefer the existing inline/top-of-page 1Password suggestion, not the toolbar popup. If absent, physically click the observed Username input to trigger it. DOM `.focus()`/`.click()` did not reliably reproduce the trusted-input behavior in the local test. Distinguish the top 1Password `Sign in` from the site's form `Sign in`; use its fresh geometry and surrounding UI. Keep browser activation, input click, observation, and overlay click in one serialized native interaction where possible: losing focus can dismiss the overlay. Only use the toolbar when the inline route is unavailable. Do not assume shortcuts or invoke unrelated Quick Access.
 3. If locked, ask the user to unlock 1Password with Touch ID/master password.
    Never request, type, recover, or capture the master password. Do not approve
    biometric/security prompts on the user's behalf.
@@ -100,9 +96,13 @@ matching login ambiguous; native UI unavailable; login attempted but unverified.
 Keep operation logs to origin, action names, and outcome; no item contents,
 credentials, full SSO query strings, screenshots, or network auth payloads.
 
-Local investigation on 2026-09-17 confirmed the bro CDP boundary and installed
-Peekaboo command syntax. Peekaboo reported screen/accessibility permissions, but
-its browser window inventory contained no renderable windows. Consequently the
-native extension selection/autofill path has **not been end-to-end verified**.
-Do not describe this workflow as a tested automatic-login capability until an
-actual authorized login reaches and verifies the target page.
+## Verified local behavior (2026-09-17)
+
+- **Successful authorized Chase login in Helium:** trusted/native click on Username → top 1Password suggestion → local OCR locating the unique top `Sign in` → native mouse click → bro confirmed `https://secure.chase.com/web/auth/dashboard` and a Sign out control. No password was read, no CLI credential was used, and no balances or transactions were inspected. The task-owned tab was closed afterward.
+- Native coordinates came from an exact, no-shadow window capture and its current logical bounds; account for Retina scaling and window origin. Never reuse the test's coordinates or confuse page CSS coordinates (which exclude sidebars/toolbars) with screen points.
+- Inspecting the installed 1Password 8.12.37.1 public code identified `com-1password-uso` → closed shadow root → `iframe#op-universal-sign-on` → extension-origin `inline/universal-sign-on/universal-sign-on.html`. Ordinary page selectors cannot reach the inner button.
+- Chromium `chrome/browser/extensions/api/debugger/debugger_api.cc`, functions `ExtensionMayAttachToRenderFrameHost` and `ExtensionMayAttachToURL`, checks descendant frames and rejects foreign extension origins. This is a browser permission decision, not a 1Password API that disables all CDP.
+- bro `service-worker.ts` detaches idle debugger sessions after calls. An experiment retaining the connection using a console listener still encountered the same attach error after reload and overlay appearance. Keeping CDP attached is **not a verified solution**; no claim is made about the exact browser detach event without a trace.
+- Local AX inspection alone did not expose the top inline suggestion. Earlier 'no browser windows' findings were caused by selecting Chrome for Testing instead of Helium, not by a proven absence of native UI.
+
+This verifies one inline-autofill path, not arbitrary sites, vault unlock, MFA, or CLI-based login. For experiments that enable monitoring, close the task-owned tab or explicitly stop the monitor afterward; do not leave banking-page instrumentation running.
