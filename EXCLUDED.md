@@ -16,7 +16,7 @@ The following installed skills are not vendored in this repo because they are
 third-party or upstream-owned. Install them via skills.sh from their respective
 sources:
 
-- `agent-browser` -> `vercel-labs/agent-browser`
+- `agent-browser` -> `vercel-labs/agent-browser` (not installed by default: its trigger claims every browser task and conflicts with agent-native browsers; install on demand)
 - `find-skills` -> `vercel-labs/skills`
 - `frontend-design` -> `pbakaus/impeccable`
 - `teach-impeccable` -> `pbakaus/impeccable`
