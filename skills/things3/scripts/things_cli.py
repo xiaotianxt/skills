@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.parse
@@ -33,13 +34,18 @@ def encode_url(command: str, params: dict[str, Any] | None = None) -> str:
     return base + "?" + "&".join(encoded)
 
 
+def redact(url: str) -> str:
+    return re.sub(r"(auth-token=)[^&]*", r"\1REDACTED", url)
+
+
+# Output lands in agent transcripts, so the token must never be printed.
 def execute(url: str, dry_run: bool) -> None:
     if dry_run:
-        print(url)
+        print(redact(url))
         return
 
     subprocess.run(["open", "-b", APP_BUNDLE_ID, url], check=True)
-    print(url)
+    print(redact(url))
 
 
 def split_csv(values: list[str] | None) -> list[str] | None:

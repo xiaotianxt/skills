@@ -23,7 +23,8 @@ Use this skill for Things 3 automation on macOS.
 
 - The wrapper auto-sources `~/.codex/skills-data/things3/.env` (falls back to legacy `~/.codex/skills-data/things3-manager/.env`).
 - Store the Things auth token as `THINGS_AUTH_TOKEN=...` in that file.
-- You can also override it per command with `THINGS_AUTH_TOKEN=... bash .../things ...` or `--auth-token ...`.
+- Rely on the env file. Do not pass a literal token via `--auth-token` or an inline `THINGS_AUTH_TOKEN=...` prefix: the command line is recorded in agent transcripts and shell history.
+- Printed URLs show `auth-token=REDACTED`; the real token is only passed to `open`.
 - `update-*` commands always require a token.
 - `json` only requires a token when the JSON contains update operations.
 
