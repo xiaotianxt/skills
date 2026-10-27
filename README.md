@@ -88,6 +88,9 @@ long-term, and far-term maintenance model.
 See [docs/skill-portfolio-governance.md](docs/skill-portfolio-governance.md)
 for skill roles, boundary rules, and the current portfolio map.
 
+[CLI release notes](docs/cli-release.md) are an optional reference for release
+assets and Homebrew distribution, not an automatically loaded product workflow.
+
 ## Safety
 
 Before publication this repo was assembled from a clean copy and scanned for

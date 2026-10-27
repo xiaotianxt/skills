@@ -11,7 +11,6 @@ are installed separately via skills.sh and not vendored in this repo.
 | `bro-browser` | Created in this repo for the local bro browser MCP workflow |
 | `canvas` | Created in this repo as the local source of truth, including its bundled Canvas API and incremental course-sync CLI |
 | `edstem` | Created in this repo for authenticated EdStem course-material archives |
-| `exam-review` | Created in this repo as the academic review-planning workflow |
 | `gh-review-workflow` | Created in this repo as local GitHub review workflow guidance (originally collected from `~/.codex/skills/gh-review-workflow`) |
 | `google-slides` | Created in this repo as adaptive presentation workflow guidance, informed by official Google Slides documentation; not benchmarked or tied to a single tool route |
 | `gradescope` | Created in this repo for read-only inspection of authenticated Gradescope pages |
@@ -21,8 +20,7 @@ are installed separately via skills.sh and not vendored in this repo.
 | `memory` | Created in this repo as local agent history search guidance across pi, codex, and opencode |
 | `ocr` | Created in this repo as OCR routing guidance |
 | `panopto` | Created in this repo for authenticated Panopto lecture archives |
-| `rust-systems-style` | Created in this repo as the local source of truth for Rust systems code style |
-| `ship-ai-native-cli` | Created in this repo as product and release guidance for local CLI projects |
+| `rust-systems-style` | Created here; narrowed to Rust types, unsafe/FFI, async/concurrency, and scoped verification |
 | `telegram-mtproto-session` | Created in this repo as local Telegram MTProto session guidance (disabled from autonomous model invocation) |
 | `things3` | Created in this repo for local Things 3 automation |
 
@@ -46,6 +44,11 @@ here:
 - `tg` -> `~/dev/tg/SKILL.md` (repo: xiaotianxt/tg)
 
 ## Retired
+
+- `exam-review` was merged into `learn/references/exam-planning.md`, with
+  scope-first collection and no mandatory full-course archive.
+- `ship-ai-native-cli` was retired. Optional release/Homebrew knowledge lives
+  in `docs/cli-release.md`; the former product templates remain in Git history.
 
 - `apple-calendar-event` was merged into `calendar`, which now owns the bundled local Calendar.app audit and explicit-write helpers.
 - `helium-browser-mcp` was replaced by the narrower `bro-browser` skill.

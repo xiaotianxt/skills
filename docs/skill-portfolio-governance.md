@@ -10,8 +10,8 @@ Use these roles when adding, reviewing, or refactoring skills:
 
 | Role | Purpose | Examples |
 | --- | --- | --- |
-| Governor | Sets taste, risk posture, and review standards across tasks. | `rust-systems-style` |
-| Product workflow | Turns a broad user goal into a repeatable multi-step outcome. | `ship-ai-native-cli`, `exam-review` |
+| Language guidance | Adds language-specific implementation and review knowledge. | `rust-systems-style` |
+| Study workflow | Supports sustained study and scoped exam planning. | `learn` |
 | Tool control | Operates a specific local app, CLI, API, or data source. | `tg`, `cx`, `mon`, `canvas`, `things3`, `1password` |
 | Generated tool family | Mirrors a large API surface through narrow generated commands. | `gws-*`, `gws-shared` |
 | Router | Chooses among neighboring skills for a domain before execution. | `gws` |
@@ -22,7 +22,7 @@ their responsibilities.
 
 ## Boundary Rules
 
-- A governor skill should not become a tool manual.
+- Language guidance should not duplicate global engineering rules or trigger for unrelated languages.
 - A tool-control skill should not become a product-planning workflow.
 - A product workflow may call tool skills, but it should not duplicate their API
   details.
@@ -37,9 +37,9 @@ their responsibilities.
 
 ### Academic Work
 
-- `exam-review` owns the study-plan workflow: exam contract,
-  artifact mapping, drill plan, error log, cheat-sheet outline, and optional
-  task creation.
+- `learn` owns sustained study and exam planning. Its optional
+  `references/exam-planning.md` establishes scope before collecting materials;
+  a planning-only request does not require a workspace or teaching loop.
 - `canvas` owns Canvas LMS data access: courses, assignments, submissions,
   grades, files, syllabus pages, and Canvas-specific grade calculations.
 - `edstem` owns read-only, incremental archives of downloadable
@@ -67,14 +67,12 @@ rules, Panopto download mechanics, or Things URL details.
 
 ### Product And Systems Work
 
-- `ship-ai-native-cli` owns product shaping, release flow, Homebrew, README,
-  skill integration, and installed-binary verification for new CLI products.
-- `rust-systems-style` owns Rust/system-code judgment: invariants, failure
-  surfaces, unsafe boundaries, dependency restraint, vocabulary leakage, and
-  verification standards.
-
-For a Rust CLI product, use the product workflow for scope and the Rust
-governor continuously for implementation taste.
+- CLI product scope follows the user request and existing project conventions;
+  it needs no separate workflow skill. [CLI release notes](cli-release.md)
+  preserve optional artifact/Homebrew guidance without prescribing a language,
+  command set, or publishing step.
+- `rust-systems-style` owns Rust-specific types, unsafe/FFI, async/concurrency,
+  and scoped verification guidance. It does not govern non-Rust tasks.
 
 ### Browser Work
 
@@ -107,8 +105,7 @@ governor continuously for implementation taste.
 When reviewing a skill, ask:
 
 - Does its description trigger only for the intended user goals?
-- Is it a governor, workflow, tool-control, generated-family, router, or
-  transformer skill?
+- Does its role provide specific knowledge or tools rather than repeat general instructions?
 - Does it duplicate another skill's command details?
 - Does it know when to call a neighboring skill instead of expanding itself?
 - Are references one hop from `SKILL.md` and loaded only when useful?

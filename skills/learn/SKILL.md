@@ -18,6 +18,11 @@ Use this skill to turn a topic into a source-grounded, interactive learning syst
 
 Read `references/learning-science.md` when designing a new workflow, defending the method, or revising the learning loop.
 
+For exam preparation plans, read `references/exam-planning.md`: establish the
+official scope before gathering materials, then target practice to evidence
+and available time. A planning-only request does not require a new workspace
+or the teaching/logging loops below.
+
 ## New Learning Workspace
 
 When creating a new study workspace, use:
