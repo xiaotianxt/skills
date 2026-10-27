@@ -33,8 +33,9 @@ For authorized password login, bro v1.3.0+ adds `login_form_inspect`,
 `onepassword_find_logins`, and `onepassword_fill_login` (search `1Password login`).
 These inspect/fill main-frame inputs without CDP and transport selected op
 credentials privately; do not replace them with plaintext tool arguments.
-Require explicit metadata-search/fill authorization, exact saved origin, and
-unambiguous item selection. Fill does not submit; avoid value reads or secret-
+Require explicit metadata-search/fill authorization and unambiguous item
+selection. Since v1.3.1, saved items match same-site (scheme, port, registrable
+domain), exact origins ranked first; see the 1password skill for the full rule. Fill does not submit; avoid value reads or secret-
 bearing captures afterward. Passkeys/unsupported forms still need native UI.
 Actual op setup/approval is required; synthetic tests do not establish local auth.
 
