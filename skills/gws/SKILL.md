@@ -19,6 +19,8 @@ Use this skill as the primary entrypoint for Google Workspace automation through
 - **Gmail Profiles**:
   - Personal: `/Users/yupeit/.config/gws/profiles/personal-mail`
   - CMU: `/Users/yupeit/.config/gws/profiles/cmu-mail`
+- **Docs Profile** (read-only Docs scope):
+  - CMU: `/Users/yupeit/.config/gws/profiles/cmu-docs`
 
 Keep Calendar and Gmail credentials separated. Gmail profiles carry full email scopes; do not reuse them for Calendar tasks.
 
@@ -27,7 +29,7 @@ Keep Calendar and Gmail credentials separated. Gmail profiles carry full email s
 Before executing private reads or mutations:
 1. Point `GOOGLE_WORKSPACE_CLI_CONFIG_DIR` to the target profile directory.
 2. Verify `gws auth status` returns `token_valid: true`.
-3. Verify identity against the profile's mode-`0600` `expected-user` file:
+3. Verify identity against the profile's mode-`0600` `expected-user` file, using an API the profile's scopes allow. A Calendar call on a Gmail-only profile returns 403 and proves nothing about identity.
 
 ```bash
 profile_dir="/Users/yupeit/.config/gws/profiles/personal"
@@ -35,8 +37,18 @@ expected_user="$(<"$profile_dir/expected-user")"
 export GOOGLE_WORKSPACE_CLI_CONFIG_DIR="$profile_dir"
 
 gws auth status | jq -e '.token_valid == true'
+
+# Calendar profiles (personal, cmu)
 gws calendar calendars get --params '{"calendarId":"primary"}' \
   | jq -e --arg expected "$expected_user" '.id == $expected'
+
+# Gmail profiles (personal-mail, cmu-mail)
+gws gmail users getProfile --params '{"userId":"me"}' \
+  | jq -e --arg expected "$expected_user" '.emailAddress == $expected'
+
+# Docs-only profile (cmu-docs): its scopes allow no identity API, so check the
+# account recorded at login instead.
+gws auth status | jq -e --arg expected "$expected_user" '.user == $expected'
 ```
 
 ---

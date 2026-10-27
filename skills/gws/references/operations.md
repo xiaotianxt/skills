@@ -18,8 +18,9 @@ Use this file for copy-pastable commands. Do not run mutation commands during a 
 ## Select And Verify Active Account
 
 Run this in the same shell command as the recipe that follows so every bare
-`gws` invocation inherits the selected profile. `gws auth status` 0.22.5 does
-not report the account email, so verify identity through the primary Calendar:
+`gws` invocation inherits the selected profile. For Calendar profiles, verify
+identity with a live call to the primary Calendar (other services: see the
+identity checks in SKILL.md):
 
 ```bash
 profile_dir=/Users/yupeit/.config/gws/profiles/personal
@@ -40,10 +41,10 @@ backup_dir="/Users/yupeit/Desktop/hertz/calendar-governance-backups/$(date +%Y%m
 mkdir -p "$backup_dir"
 gws auth status > "$backup_dir/gws-auth-status.json"
 gws calendar calendarList list --params '{"showHidden":true,"maxResults":250}' > "$backup_dir/calendar-list-before.json"
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_list_review.py \
+python3 scripts/calendar_list_review.py \
   --calendar-list "$backup_dir/calendar-list-before.json" \
   --format tsv > "$backup_dir/calendar-list-review.tsv"
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_audit.py --json \
+python3 scripts/calendar_audit.py --json \
   > "$backup_dir/apple-calendar-audit-before.json"
 ```
 
@@ -89,8 +90,9 @@ tmux new-session -d -s gws-PROFILE-login \
   'https://www.googleapis.com/auth/calendar.events,https://www.googleapis.com/auth/calendar.calendarlist.readonly,https://www.googleapis.com/auth/calendar.calendars.readonly'"
 ```
 
-After login, require `token_valid == true` and verify the primary Calendar ID
-against `expected-user` before any other API call. Do not copy plaintext
+After login, require `token_valid == true` and verify identity against
+`expected-user` with an API the new scopes allow (primary Calendar ID for
+Calendar scopes; see SKILL.md for other services) before any other API call. Do not copy plaintext
 exported credentials between profiles.
 
 ### gws 0.22.5 quota-project failure
@@ -149,7 +151,7 @@ gws calendar calendarList list --params '{"showHidden":true,"maxResults":250}' \
       (.hidden // false)
     ] | @tsv'
 
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_list_review.py \
+python3 scripts/calendar_list_review.py \
   --calendar-list "$backup_dir/calendar-list-before.json" \
   --format tsv
 ```
@@ -254,8 +256,8 @@ Prefer Google Calendar for durable personal writes. Use these local helpers only
 Audit local sources, duplicate names, and the default calendar:
 
 ```bash
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_audit.py
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_audit.py --json
+python3 scripts/calendar_audit.py
+python3 scripts/calendar_audit.py --json
 ```
 
 The audit detects:
@@ -269,13 +271,13 @@ Treat `Calendar.sqlitedb` as a read-only cache. Never edit it directly. Do not t
 List exact calendar names when only the target name is uncertain:
 
 ```bash
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_event.py list-calendars
+python3 scripts/calendar_event.py list-calendars
 ```
 
 Before a write, confirm the title, exact target calendar, local date, start, and end. Put meeting links in `--location` and operational detail in `--notes`. Create the event, then verify it:
 
 ```bash
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_event.py create-event \
+python3 scripts/calendar_event.py create-event \
   --calendar "CALENDAR_NAME" \
   --title "TITLE" \
   --start "YYYY-MM-DD HH:MM" \
@@ -283,7 +285,7 @@ python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_event.py creat
   --location "LOCATION_OR_URL" \
   --notes "NOTES"
 
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/calendar_event.py verify-event \
+python3 scripts/calendar_event.py verify-event \
   --calendar "CALENDAR_NAME" \
   --title "TITLE" \
   --start "YYYY-MM-DD HH:MM"
@@ -316,7 +318,7 @@ gws calendar events list \
 Preview source events that do not appear in the target by `iCalUID` or normalized `summary + start + location`:
 
 ```bash
-python3 /Users/yupeit/dev/skills/skills/calendar/scripts/event_dedupe_preview.py \
+python3 scripts/event_dedupe_preview.py \
   --source "$backup_dir/school-source-events.json" \
   --target "$backup_dir/primary-target-events.json" \
   --format tsv
