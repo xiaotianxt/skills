@@ -19,7 +19,7 @@
    - explicit repo plus PR number if provided
    - otherwise current branch PR through `gh pr view`
 2. Fetch review state:
-   - `python3 ~/.codex/skills/gh-review-workflow/scripts/fetch_review_state.py`
+   - `python3 <skill-dir>/scripts/fetch_review_state.py`
 3. Read these sections in order:
    - `review_threads`
    - `reviews`

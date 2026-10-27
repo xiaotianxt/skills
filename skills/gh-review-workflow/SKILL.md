@@ -19,8 +19,9 @@ Use this skill when the user wants the real review state of a GitHub PR, not jus
 - Do not treat flat PR comments as complete review state.
 
 3. Inspect review threads.
-- Run `python3 ~/.codex/skills/gh-review-workflow/scripts/fetch_review_state.py` for the current branch PR.
-- Or run `python3 ~/.codex/skills/gh-review-workflow/scripts/fetch_review_state.py --owner OWNER --repo REPO --number 123`.
+- `<skill-dir>` is the directory containing this SKILL.md; install locations differ per agent.
+- Run `python3 <skill-dir>/scripts/fetch_review_state.py` for the current branch PR.
+- Or run `python3 <skill-dir>/scripts/fetch_review_state.py --owner OWNER --repo REPO --number 123`.
 - Read `review_threads` first. That is the source of truth for inline review comments and resolution state.
 
 4. Summarize actionability.
@@ -37,8 +38,8 @@ Use this skill when the user wants the real review state of a GitHub PR, not jus
 6. After fixes.
 - Verify code locally before pushing.
 - Push the branch.
-- If the user asked to resolve addressed threads, run `python3 ~/.codex/skills/gh-review-workflow/scripts/resolve_review_threads.py THREAD_ID...`.
-- If the user wants to resolve all unresolved threads captured in a saved JSON dump, run `python3 ~/.codex/skills/gh-review-workflow/scripts/resolve_review_threads.py --from-json review_state.json`.
+- If the user asked to resolve addressed threads, run `python3 <skill-dir>/scripts/resolve_review_threads.py THREAD_ID...`.
+- If the user wants to resolve all unresolved threads captured in a saved JSON dump, run `python3 <skill-dir>/scripts/resolve_review_threads.py --from-json review_state.json`.
 
 ## Interpretation Rules
 
