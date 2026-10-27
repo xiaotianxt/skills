@@ -16,7 +16,7 @@ Limits from the official docs:
 
 - Token required.
 - File size: up to 200MB.
-- Page count: up to 600 pages.
+- Page count: older docs listed up to 600 pages, but the configured `vlm` API rejected a 452-page file on 2026-10-18 with `number of pages exceeds limit (200 pages), please split the file and try again`. Use at most 200 pages per physical PDF unless the exact endpoint/model/account is verified to allow more. Check before upload; `page_ranges` is not a verified bypass for file-level limits.
 - Batch: up to 200 files.
 - Models: `pipeline`, `vlm`, `MinerU-HTML`.
 - Output: ZIP with Markdown and JSON artifacts; export can include docx/html/latex.

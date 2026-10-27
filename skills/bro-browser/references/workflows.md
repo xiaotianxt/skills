@@ -209,7 +209,7 @@ scripts/bro-call.mjs browser.network.capture '{"url":"http://127.0.0.1:3000","co
 
 These calls own setup and cleanup and do not rely on Manifest V3 monitor state surviving model think time. Use raw console/network primitives only when inspecting an already-running monitor is explicitly required.
 
-For visual QA, `computer` screenshots remain background-capable and report CSS viewport/device-scale guidance. Ref click/scroll and real mouse/keyboard input activate and focus the target tab/window.
+For visual QA, `computer` screenshots remain background-capable and report CSS viewport/device-scale guidance. With matching v1.1.2+ server and extension, ref click/scroll and real mouse/keyboard input temporarily emulate page focus without selecting the target tab or focusing its window. Emulation is cleared after the action. Use explicit `tabs_activate` only when physical foreground interaction is genuinely needed; no automatic focus-and-retry.
 
 ## Cleanup
 

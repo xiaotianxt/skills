@@ -65,7 +65,7 @@ Prefer facade tools before raw extension tools. They encode bro's cleanup, bound
 - Required: `sessionId`, `steps`.
 - Step types: `goto`, `eval`, `click`, `fill`, `select`, ref-only `scroll`, `wait`, `read_text`.
 - Prefer latest-snapshot `refId` for click/fill/select; refs identify their own frame. Do not combine with CSS/frameId. Ref select accepts an option value or unique visible label.
-- `scroll` requires `refId`, with direction up/down/left/right and amount 1–10000 CSS pixels (defaults: down/400). It foregrounds the target and synchronizes rendering; the result includes actual before/after offsets, delta, moved and boundary.
+- `scroll` requires `refId`, with direction up/down/left/right and amount 1–10000 CSS pixels (defaults: down/400). In v1.1.2+ it uses scoped page-focus emulation without physical activation and synchronizes rendering; the result includes actual before/after offsets, delta, moved and boundary.
 - Batch `scroll → read_text → scroll → read_text` when stages are known. `read_text` does not replace refs, so no new discovery/observation call is needed between these steps.
 - Use `frames_list` only for deliberate CSS/eval/frame-text workflows. `read_text` without frameId reads the main frame.
 - Stops at first failed step and returns prior step results plus failure location.
@@ -90,16 +90,16 @@ Use raw tools when operating on an existing tab, debugging, uploading, or using 
 - `get_page_text`: compatibility/internal text primitive; prefer extraction or flow tools.
 - `read_page`: native frame-aware accessibility snapshot; default all/compact, depth 20, 16000 chars. A new snapshot replaces old refs.
 - `find`: find accessible elements by description; also creates a new snapshot.
-- `click_element`: trusted click at the exact ref; foregrounds the target and checks actionability. Observe the application result.
+- `click_element`: trusted click at the exact ref; uses scoped page-focus emulation without physical activation and checks actionability (v1.1.2+). Observe the application result.
 - `fill_element` / `form_input`: native setters and composed events using the document-bound ref; select values or unique visible labels are supported.
-- `scroll_element`: measured ref scrolling with foreground/render preparation; prefer flow scroll/read_text batching for multi-step tasks.
+- `scroll_element`: measured ref scrolling with scoped focus emulation/render preparation (v1.1.2+); prefer flow scroll/read_text batching for multi-step tasks.
 - `get_element_info`: bounded JSON details and actual scroll offsets; geometry is frame-local, not top-level computer coordinates.
 - `frames_list`: list frame IDs for frame-aware flow steps.
 - `javascript_tool`: evaluate page JavaScript, optionally in a frame ID.
 - `read_console_messages`: best-effort cross-turn console primitive; prefer `browser.console.capture`.
 - `read_network_requests` and `get_response_body`: compatibility primitives; prefer `browser.network.capture`.
 - `file_upload` and `upload_image`: upload through a file input after confirmation.
-- `computer`: screenshot and low-level input when DOM primitives are insufficient. Screenshots report CSS viewport/device-scale coordinate guidance. Real input activates and focuses the target tab/window; screenshots and zoom stay background-capable.
+- `computer`: screenshot and low-level input when DOM primitives are insufficient. Screenshots report CSS viewport/device-scale coordinate guidance. Real input temporarily emulates page focus without activating the target tab/window, then clears it (v1.1.2+). Screenshots and zoom do not require emulation. Physical foregrounding remains an explicit `tabs_activate` operation.
 
 For tab-targeted raw tools, pass `browserId` and `tabId` explicitly. Do not depend on the active tab.
 

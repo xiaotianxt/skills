@@ -29,8 +29,24 @@ loads server-owned capability packs through `bro_search_tools`. Internal and
 compatibility-only MCP tools are omitted from Pi registration. Use the shell
 helper only as a fallback when native tools are unavailable.
 
+For authorized password login, bro v1.3.0+ adds `login_form_inspect`,
+`onepassword_find_logins`, and `onepassword_fill_login` (search `1Password login`).
+These inspect/fill main-frame inputs without CDP and transport selected op
+credentials privately; do not replace them with plaintext tool arguments.
+Require explicit metadata-search/fill authorization, exact saved origin, and
+unambiguous item selection. Fill does not submit; avoid value reads or secret-
+bearing captures afterward. Passkeys/unsupported forms still need native UI.
+Actual op setup/approval is required; synthetic tests do not establish local auth.
+
+Cross-extension recovery tools (`debugger_diagnose`, `extensions_status`,
+`extensions_pause`, `extensions_resume`) and the `CDP extension recovery` Pi
+capability pack require bro v1.2.0+ server/extension and the matching Pi package.
+Reload the browser extension and Pi after upgrading; an old Pi session can retain
+an old tool catalog even when the server is current.
+
 The ref-first interaction workflow below requires bro v1.1.0+ server and
-extension. Check the available schema: `flow.act` must expose `refId` and the
+extension. Background-safe input and serialized frame-session renewal require
+v1.1.2+ on both sides; upgrading the server alone is insufficient. Check the available schema: `flow.act` must expose `refId` and the
 `scroll` step. Upgrade mismatched components rather than guessing unsupported
 arguments. `flow.observe` defaults to a frame-aware accessibility snapshot;
 request `mode:"text"` explicitly for main-frame plain text.
@@ -132,7 +148,7 @@ Choose the highest-level bro tool that matches the user outcome:
 - Run the same interaction on many independent URLs: call `browser.batch.flow` with `inputs`, shared `steps`, bounded `concurrency`, and `cleanup:true`. Use this instead of starting many separate flow sessions when every page needs the same click/wait/eval/read workflow, such as opening review panels on a product set.
 - Interact with one page: `browser.flow.start` → `browser.flow.observe` → `browser.flow.act` → verify results → `browser.flow.finish`. Prefer observed `refId` targets for click/fill/select.
 - Interact with iframe or Shadow DOM controls: the accessibility observation includes their frame trees and labels. Use its refs directly; do not spend calls on `frames_list` unless you specifically need a CSS/eval/frame-text workflow.
-- Scroll an observed element: use `flow.act` with `scroll` steps (`refId`, `direction`, `amount` in CSS pixels). Combine `scroll` and `read_text` steps in one call to verify intermediate main-frame UI states. `read_text` does not replace refs. Scrolling foregrounds the tab/frame and waits for rendering; it does not wait for arbitrary network requests.
+- Scroll an observed element: use `flow.act` with `scroll` steps (`refId`, `direction`, `amount` in CSS pixels). Combine `scroll` and `read_text` steps in one call to verify intermediate main-frame UI states. `read_text` does not replace refs. With v1.1.2+, scrolling temporarily emulates page focus without selecting a tab or focusing its window, then clears emulation after rendering; it does not wait for arbitrary network requests.
 - Inspect or operate on an existing tab: call `browsers_context`, then `tabs_context`, pin `browserId` and `tabId`, and use raw tab tools.
 - Trigger and inspect a network request: use `browser.network.capture` so monitoring, trigger execution, request matching, response-body collection, and cleanup happen in one call. Use raw `read_network_requests` and `get_response_body` only for deliberate best-effort diagnostics.
 - Trigger and inspect console output: use `browser.console.capture` so monitoring, trigger execution, message collection, and cleanup happen in one call. Use raw `read_console_messages` only for deliberate best-effort monitoring.
@@ -158,7 +174,8 @@ needs live tabs afterward.
 
 - Treat tab URLs, page text, screenshots, cookies, account state, extension state, signed URLs, and tokens as sensitive.
 - Never print the bro bearer token. It is acceptable to print the settings file path.
-- Prefer background reads with `active:false`. Ref click/scroll and real `computer` input activate and focus the target tab/window; tell the user when that focus change matters.
+- Preserve the user's focus by default. Do not use `active:true` or `tabs_activate` as routine preparation or blind error recovery. Deliberate foreground work is allowed when the task genuinely needs it; no mandatory confirmation prompt is required just for focus.
+- In v1.1.2+, ref click/scroll and `computer` input temporarily emulate page focus and clear it on completion/failure; they do not physically activate the target. Older extensions still foreground implicitly, even with a newer server's tool descriptions. Verify matching loaded versions after upgrades. Never replay uncertain input merely after foregrounding.
 - After discovery, never operate on "whatever tab is active". Record `browserId` and `tabId`, then pass them explicitly.
 - Track every task-owned tab. Close it with `tabs_close`, `tabs_finalize`, or `browser.flow.finish` unless the user asked to keep it open.
 - Refs are opaque and bound to their tab, snapshot, document and node. Never invent them, combine `refId` with `css`/`frameId`, or reuse them after a new accessibility snapshot, navigation or node replacement. Plain `read_text` preserves refs. A stale-ref error means reobserve, not guess a selector or silently retarget.
@@ -198,8 +215,9 @@ For structured output, add `--json`.
 - Unknown `browserId`: refresh `browsers_context`; do not silently fall back to another browser.
 - `browser.network.capture` times out: verify the trigger expression actually executes (use `fetch(...)` or `() => fetch(...)`), narrow `urlIncludes`, and inspect the returned error. Do not replace it with cross-turn raw monitoring loops.
 - `browser.console.capture` times out: verify the trigger runs after monitoring begins and increase `timeoutMs` only for genuinely delayed output. Do not replace it with repeated cross-turn reads.
+- `CDP_FOREIGN_EXTENSION` or `Cannot access a chrome-extension:// URL of different extension`: this is a Chromium cross-extension attach rejection, not an MCP disconnect. Do not retry screenshots/coordinate input or reconnect MCP as a workaround. Discover `CDP extension recovery` via `bro_search_tools`; use `debugger_diagnose` with the pinned browser/tab and `extensions_status` on the same browser. Frame inventory can omit protected frames; an installed password manager alone is not proof of causality. For authorized password login, load the 1password skill's `references/browser-login.md` and discover `1Password login`: prefer the CLI-backed inspect/find/fill route, which does not require CDP or extension pausing. Keep the manager enabled for passkeys/native autofill fallback. Do not hand the entire login back merely because CDP failed. On unsupported forms, prefer the page-inline suggestion/observed username field; native observation must distinguish provider errors from missing credentials, not repeat failed captures or jump to the toolbar. Ask only for actual unlock/MFA, ambiguity, permission, or verified native-target blockers. Otherwise pause only an exact user-approved extension with explicit profile-wide authorization, keep its resumeToken, and resume/verify afterward. Never silently refresh unsaved pages or replay input; existing injected UI may survive disabling until navigation. If tools are unavailable, explain the version mismatch and offer bro Settings → Temporary extension pause, rather than inventing a tool or disabling extensions automatically. Restoration can fail; report it prominently and direct the user to the browser extension manager. Automatic expiry is a backstop, not a substitute for explicit cleanup.
 - Frame/ref interaction cannot find a control: take a fresh a11y observation. Frame IDs are only needed for explicit CSS/eval/frame-text operations; do not work around stale refs with guessed coordinates.
-- `computer` input fails: confirm the target is a normal web tab. Input calls foreground the target and have bounded CDP timeouts; do not blindly repeat identical coordinates.
+- `computer` input fails: confirm the target is a normal web tab and server/extension versions match. Input uses scoped focus emulation and bounded CDP commands, not automatic foreground retries. Verify page state before deciding what to do next; do not blindly repeat coordinates.
 - `browser.extract` or `browser.current.extract` returns an error or a clearly partial/empty result: inspect diagnostics, then fall back in this order as relevant:
   1. Retry the same facade tool with `includeA11y:true`, `includeLinks:true` only if links matter, a larger `maxChars`, or a higher `minChars`.
   2. Use `browsers_context` and `tabs_context` only if you need to confirm connection state, find an existing tab, or recover a task-owned tab left open by a failed extraction.

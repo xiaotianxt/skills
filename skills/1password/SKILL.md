@@ -5,7 +5,11 @@ description: "Use when an agent needs website login through the 1Password browse
 
 # 1Password
 
-For website login through the 1Password extension, read [references/browser-login.md](references/browser-login.md): use scoped autofill with bro for web pages and native macOS UI for extension controls, leaving unlock/MFA approval to the user. Never extract a password just to fill a login form.
+For website login, read [references/browser-login.md](references/browser-login.md). For authorized username/password login with bro v1.3.0+, prefer the scoped CLI-backed tools: `login_form_inspect` → `onepassword_find_logins` → explicitly selected `onepassword_fill_login`. Credentials travel locally from op to the browser, not through model-visible arguments/results. Never print passwords, use plaintext `form_input` arguments, or dump raw op output to achieve this. Unlock/MFA approval remains with the user.
+
+**CDP rejection is not a reason to abandon login or immediately disable 1Password.** The CLI-backed inspect/fill tools use isolated extension scripting without CDP. Discover `1Password login` via `bro_search_tools`; verify the real main-frame origin, use approved metadata scope, select a specific item and submit separately. Matching is same-site (registrable domain), like 1Password's default. Never search 1Password with raw `op` commands, title filters or native-UI automation to get around an empty `onepassword_find_logins` result: fill applies the same site rule and will refuse. Tell the user and ask them to add the site URL to the intended item. When the user names an account, select the candidate by `username`. Multiple candidates, CLI authorization failures, and uncertain fills require explicit handling, not automatic retries.
+
+For passkeys or unsupported forms, keep 1Password enabled and use native UI as a fallback within the authorized login. Prefer the page-inline suggestion or observed username field—not a toolbar-first shortcut. `scripts/observe-login.py` is a bounded diagnostic helper, not a proven fix for current Peekaboo provider failures. An empty AX result or provider error is not proof of missing credentials.
 
 Use the local 1Password CLI only for scoped secret-management work. For local machine-only API keys on this Mac, prefer macOS Keychain through `keychain-secret` and use 1Password as an import/fallback source. Keep workflows local and avoid exposing secret values to chat, logs, files, source control, or command history.
 

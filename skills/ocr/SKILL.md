@@ -64,6 +64,8 @@ ocr-doc file.pdf --engine mineru-local --require-structure --need-formulas --nee
 ocr-doc file.pdf --engine mineru-api --allow-cloud --model-version vlm
 ```
 
+Before any official API upload, check the PDF page count and file size. The configured `vlm` API rejected a 452-page PDF with `number of pages exceeds limit (200 pages)` on 2026-10-18, despite older documentation listing 600 pages. Unless a higher limit is confirmed for the exact endpoint/model/account, physically split PDFs into files of at most 200 pages before uploading; do not assume `page_ranges` bypasses the file-level limit. Preserve original page ranges in a manifest, keep per-part logs/results, and merge in page order. Check server task state when upload logs appear stuck; `failed` is terminal, not ongoing OCR.
+
 5. For small non-confidential documents needing a quick agent-friendly Markdown result, use MinerU Agent API:
 
 ```bash
