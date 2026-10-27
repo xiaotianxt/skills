@@ -44,7 +44,10 @@ def execute(url: str, dry_run: bool) -> None:
         print(redact(url))
         return
 
-    subprocess.run(["open", "-b", APP_BUNDLE_ID, url], check=True)
+    # check=True would raise CalledProcessError, whose message embeds the raw URL.
+    result = subprocess.run(["open", "-b", APP_BUNDLE_ID, url])
+    if result.returncode != 0:
+        raise SystemExit(f"open failed with exit code {result.returncode}: {redact(url)}")
     print(redact(url))
 
 
