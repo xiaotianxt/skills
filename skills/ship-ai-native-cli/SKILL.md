@@ -1,6 +1,6 @@
 ---
 name: ship-ai-native-cli
-description: Use when Codex should turn a local pain point, repeated workflow, API wrapper, or automation idea into a small shippable AI-native CLI product, especially a Rust CLI with GitHub repository, CI, release automation, Homebrew formula, install command, README, architecture docs, and optional Codex skill integration. Trigger for requests like "make this into a tool", "create a ~/dev project like tg/cx/mon", "ship a CLI product", "wrap this API for agents", "add Homebrew/GitHub release", or "abstract this workflow into a reusable developer product".
+description: Use only when the user explicitly wants a local tool shipped as a standalone product with its own GitHub repository, CI, release automation, Homebrew formula, or install command, such as "create a ~/dev project like tg/cx/mon", "ship this as a CLI product", or "add Homebrew/GitHub release". Not for writing a script or a small local CLI; "make this into a tool" alone does not qualify.
 ---
 
 # Ship AI-Native CLI

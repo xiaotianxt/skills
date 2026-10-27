@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Build and run evidence-based learning workflows. Use when Codex needs to create or continue a study workspace, collect and convert learning materials, design goals, teach from sources, quiz the user, score answers, track progress, maintain an error log, or run spaced review for subjects such as courses, books, technical topics, exams, or career prep.
+description: Run a persistent, evidence-based study workspace. Use only when the user asks to start or continue structured study of a course, book, technical topic, exam, or career prep, such as building a study workspace, collecting materials, quizzing and scoring, keeping an error log, or spaced review. Not for one-off explanations or answering a question about a topic.
 ---
 
 # Learn
