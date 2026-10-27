@@ -10,12 +10,9 @@ are installed separately via skills.sh and not vendored in this repo.
 | `1password` | Created in this repo for scoped secret management and browser-extension autofill; includes a verified Helium inline-autofill login, Chromium/bro boundary research, and explicit verification limits |
 | `bro-browser` | Created in this repo for the local bro browser MCP workflow |
 | `canvas` | Created in this repo as the local source of truth, including its bundled Canvas API and incremental course-sync CLI |
-| `design-decisions` | Created in this repo as structured design-decision guidance, distilled from CMU 15-410's trade-off matrix method |
 | `edstem` | Created in this repo for authenticated EdStem course-material archives |
 | `exam-review` | Created in this repo as the academic review-planning workflow |
-| `gh-fix-ci` | Created in this repo as GitHub Actions PR check workflow guidance |
 | `gh-review-workflow` | Created in this repo as local GitHub review workflow guidance (originally collected from `~/.codex/skills/gh-review-workflow`) |
-| `github` | Created in this repo as GitHub triage and routing guidance |
 | `google-slides` | Created in this repo as adaptive presentation workflow guidance, informed by official Google Slides documentation; not benchmarked or tied to a single tool route |
 | `gradescope` | Created in this repo for read-only inspection of authenticated Gradescope pages |
 | `gws` | Created in this repo as Google Workspace CLI (Calendar, Gmail, Drive, Docs) governance guidance |
@@ -28,7 +25,6 @@ are installed separately via skills.sh and not vendored in this repo.
 | `ship-ai-native-cli` | Created in this repo as product and release guidance for local CLI projects |
 | `telegram-mtproto-session` | Created in this repo as local Telegram MTProto session guidance (disabled from autonomous model invocation) |
 | `things3` | Created in this repo for local Things 3 automation |
-| `yeet` | Created in this repo as local GitHub publish workflow guidance |
 
 ## Removed (previously vendored, now installed upstream)
 
@@ -53,6 +49,11 @@ here:
 
 - `apple-calendar-event` was merged into `calendar`, which now owns the bundled local Calendar.app audit and explicit-write helpers.
 - `helium-browser-mcp` was replaced by the narrower `bro-browser` skill.
+- `github`, `yeet`, and `gh-fix-ci` were removed: routing and routine `gh`/`git`
+  workflow added no knowledge an agent lacks. `gh-fix-ci/scripts/inspect_pr_checks.py`
+  remains in Git history.
+- `design-decisions` was removed: generic decision-structure guidance that turned
+  engineering judgment into form-filling. Its ADR template remains in Git history.
 - `web-artifacts-builder` is upstream-owned and should be installed from
   `anthropics/skills` when needed.
 

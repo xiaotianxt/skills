@@ -10,11 +10,11 @@ Use these roles when adding, reviewing, or refactoring skills:
 
 | Role | Purpose | Examples |
 | --- | --- | --- |
-| Governor | Sets taste, risk posture, and review standards across tasks. | `design-decisions`, `rust-systems-style` |
+| Governor | Sets taste, risk posture, and review standards across tasks. | `rust-systems-style` |
 | Product workflow | Turns a broad user goal into a repeatable multi-step outcome. | `ship-ai-native-cli`, `exam-review` |
 | Tool control | Operates a specific local app, CLI, API, or data source. | `tg`, `cx`, `mon`, `canvas`, `things3`, `1password` |
 | Generated tool family | Mirrors a large API surface through narrow generated commands. | `gws-*`, `gws-shared` |
-| Router | Chooses among neighboring skills for a domain before execution. | `gws`, `github` |
+| Router | Chooses among neighboring skills for a domain before execution. | `gws` |
 | Asset transformer | Converts a specific input artifact into a specific output artifact. | `extract-transparent-signature` |
 
 A skill can cooperate with other skills, but it should not silently absorb
@@ -67,17 +67,13 @@ rules, Panopto download mechanics, or Things URL details.
 
 ### Product And Systems Work
 
-- `design-decisions` owns cross-domain decision structure: decision contracts,
-  viable alternatives, common criteria, evidence, explicit rationale, and
-  revisit triggers. Domain skills still own the facts and execution details.
 - `ship-ai-native-cli` owns product shaping, release flow, Homebrew, README,
   skill integration, and installed-binary verification for new CLI products.
 - `rust-systems-style` owns Rust/system-code judgment: invariants, failure
   surfaces, unsafe boundaries, dependency restraint, vocabulary leakage, and
   verification standards.
 
-For a Rust CLI product, use all applicable layers: product workflow for scope,
-`design-decisions` for consequential choices among alternatives, and the Rust
+For a Rust CLI product, use the product workflow for scope and the Rust
 governor continuously for implementation taste.
 
 ### Browser Work
@@ -89,11 +85,9 @@ governor continuously for implementation taste.
 
 ### GitHub Work
 
-- `github` owns first-pass repository, issue, and pull request orientation.
 - `gh-review-workflow` owns PR review comments, inline threads, actionable
   review feedback, and post-fix thread resolution.
-- `gh-fix-ci` owns failing GitHub Actions checks and CI log diagnosis.
-- `yeet` owns the full local publish flow: scope, commit, push, and draft PR.
+- Routine `gh`/`git` work (triage, CI logs, commit/push/PR) needs no skill.
 
 ### Local History
 
