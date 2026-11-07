@@ -7,8 +7,9 @@ description: Offload heavy builds, test suites, benchmarks, or parallel batch jo
 
 The GHC cluster machines are shared CMU student computer-lab machines. Students
 may use them for coursework and builds, but other people use the same machines,
-sometimes sitting at them. Treat them as a polite guest: few hosts, few
-connections, bounded load, clean up afterwards.
+sometimes sitting at them. The user is entitled to use them fully; the limits
+below protect the account and the campus network: few hosts, few connections,
+clean up afterwards.
 
 ## When offloading is worth it
 
@@ -40,9 +41,6 @@ These are not tuning knobs; raise one only when the user says so in chat.
   ask the user. Repeated failed logins can lock the Andrew account. Log in
   only with the GHC key below; never use `~/bin/sshpass-ssh`, `ghc-proxy`, the
   `ghc` fish function, or any password.
-- **CPU share: at most half of `nproc` per host**, run under `nice -n 10`.
-  Skip a host whose 1-minute load average is already above `nproc / 2`, or that
-  has someone logged in at the console (`who` shows a `:0` or `tty` session).
 - **No persistence.** No cron jobs, systemd user units, daemons, or `nohup`
   jobs that outlive the task, unless the user asks.
 
@@ -93,6 +91,10 @@ Then check each host once over its master:
 ssh ghc41 'nproc; cat /proc/loadavg; who; df -h /tmp | tail -1'
 ```
 
+Prefer idle hosts: skip one whose 1-minute load average is already above
+`nproc / 2`, or that has someone at the console (`who` shows a `:0` or `tty`
+session). A shared host runs your shard slower and makes it the straggler.
+
 The first time in a session, also check the platform and tools
 (`. /etc/os-release; echo $PRETTY_NAME`, compiler versions; ghc41 was Ubuntu
 24.04 with 8 cores). There is no sudo. If a toolchain is missing, install it
@@ -114,13 +116,13 @@ rsync -az --delete \
 Exclude secrets (`.env`, keys, tokens, credential files) and build outputs.
 `/tmp` is per-host, so copy to each pool host, and assume it may be wiped.
 
-### 4. Run with bounded parallelism
+### 4. Run in the background
 
 Run each host's share as a background Bash job with a log file, so the agent
-is not blocked and the output survives:
+is not blocked and the output survives. Use every core:
 
 ```bash
-ssh ghc41 'cd /tmp/$USER/<project> && nice -n 10 make -j$(( $(nproc) / 2 ))' \
+ssh ghc41 'cd /tmp/$USER/<project> && make -j$(nproc)' \
   > "$TMPDIR/ghc41.log" 2>&1
 ```
 
@@ -129,8 +131,8 @@ For sharded work, give each host a fixed shard (`--shard 1/4`,
 work dynamically. Keep one job per host unless the jobs are small and the
 host is idle.
 
-If a host's load jumps or a console user appears mid-run, stop that shard and
-rerun it elsewhere in the pool; do not grow the pool to compensate.
+If another user starts heavy work or sits down at a host mid-run, move that
+shard elsewhere in the pool; do not grow the pool to compensate.
 
 ### 5. Collect and clean up
 
