@@ -11,6 +11,7 @@ are installed separately via skills.sh and not vendored in this repo.
 | `bro-browser` | Created in this repo for the local bro browser MCP workflow |
 | `canvas` | Created in this repo as the local source of truth, including its bundled Canvas API and incremental course-sync CLI |
 | `edstem` | Created in this repo for authenticated EdStem course-material archives |
+| `ghc-offload` | Created in this repo for bounded offloading of heavy jobs to CMU GHC cluster machines over reused SSH connections |
 | `gh-review-workflow` | Created in this repo as local GitHub review workflow guidance (originally collected from `~/.codex/skills/gh-review-workflow`) |
 | `google-slides` | Created in this repo as adaptive presentation workflow guidance, informed by official Google Slides documentation; not benchmarked or tied to a single tool route |
 | `gradescope` | Created in this repo for read-only inspection of authenticated Gradescope pages |

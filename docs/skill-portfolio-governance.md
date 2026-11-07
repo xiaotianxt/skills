@@ -12,7 +12,7 @@ Use these roles when adding, reviewing, or refactoring skills:
 | --- | --- | --- |
 | Language guidance | Adds language-specific implementation and review knowledge. | `rust-systems-style` |
 | Study workflow | Supports sustained study and scoped exam planning. | `learn` |
-| Tool control | Operates a specific local app, CLI, API, or data source. | `tg`, `cx`, `mon`, `canvas`, `things3`, `1password` |
+| Tool control | Operates a specific local app, CLI, API, or data source. | `tg`, `cx`, `mon`, `canvas`, `things3`, `1password`, `ghc-offload` |
 | Generated tool family | Mirrors a large API surface through narrow generated commands. | `gws-*`, `gws-shared` |
 | Router | Chooses among neighboring skills for a domain before execution. | `gws` |
 | Asset transformer | Converts a specific input artifact into a specific output artifact. | `extract-transparent-signature` |
@@ -73,6 +73,8 @@ rules, Panopto download mechanics, or Things URL details.
   command set, or publishing step.
 - `rust-systems-style` owns Rust-specific types, unsafe/FFI, async/concurrency,
   and scoped verification guidance. It does not govern non-Rust tasks.
+- `ghc-offload` owns when and how to run heavy or sharded jobs on CMU GHC
+  cluster machines, including host-pool, connection, and load limits.
 
 ### Browser Work
 
