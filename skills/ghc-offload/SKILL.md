@@ -37,9 +37,9 @@ These are not tuning knobs; raise one only when the user says so in chat.
   master connection per host, kept open and reused; all commands, `rsync`, and
   `scp` ride on that master.
 - **Auth failures stop the task.** After one authentication failure, stop and
-  ask the user. Repeated failed logins can lock the Andrew account. Never use
-  `~/bin/sshpass-ssh`, `ghc-proxy`, or any plaintext password; never type a
-  password.
+  ask the user. Repeated failed logins can lock the Andrew account. Log in
+  only with the GHC key below; never use `~/bin/sshpass-ssh`, `ghc-proxy`, the
+  `ghc` fish function, or any password.
 - **CPU share: at most half of `nproc` per host**, run under `nice -n 10`.
   Skip a host whose 1-minute load average is already above `nproc / 2`, or that
   has someone logged in at the console (`who` shows a `:0` or `tty` session).
@@ -48,57 +48,66 @@ These are not tuning knobs; raise one only when the user says so in chat.
 
 ## Workflow
 
-### 1. Authenticate once
+### 1. Authentication (already set up)
 
-Local `~/.ssh/config` maps `ghcNN` to `ghcNN.ghc.andrew.cmu.edu` and enables
-`ControlMaster auto` with `ControlPersist 4h`, so one authenticated connection
-per host becomes a master that later `ssh`/`rsync` calls reuse without auth.
+`~/.ssh/config` maps `ghcNN` to `ghcNN.ghc.andrew.cmu.edu` and logs in with a
+dedicated key, `~/.ssh/id_ghc_ed25519`, with no password or agent prompt.
+`ControlMaster auto` with `ControlPersist 4h` turns the first connection to a
+host into a master that later `ssh`/`rsync` calls reuse.
 
-GHC sshd accepts only password login in practice: Kerberos (GSSAPI) is
-rejected even with a valid ticket. Agents do not authenticate. The user opens
-the masters with their own `ghc` fish function (`ghc --host 41 true`), which
-logs in with their password; the agent only reuses masters that exist:
+Why a key: GHC hosts have no `/etc/krb5.keytab`, so Kerberos (GSSAPI) login
+cannot work there even with a valid ticket. The public key is published in
+AFS at `~/sshpub/authorized_keys` (ACL `system:anyuser rl`, public keys only)
+and linked from `~/.ssh/authorized_keys2`, because sshd reads it before the
+login has AFS tokens. Never widen the ACL on `~/.ssh` itself: it holds
+private keys.
 
-```bash
-ssh -O check ghc41   # "Master running" means usable without auth
-```
+Consequence: a key login has **no AFS tokens**. The AFS home is unreadable
+(`.bashrc: Permission denied` and an `aklog` warning at login are expected),
+and nothing can be written there. Work only in `/tmp/$USER`.
 
-If no master is running for a host the agent needs, ask the user to run
-`ghc --host <N> true` for it. Do not call `ghc` without `--host`: with an
-expired cache it probes ghc10–ghc50 to find the fastest host.
+If key login fails with `Permission denied`, stop and tell the user; do not
+fall back to passwords.
 
 ### 2. Pick a small pool by name
 
-Choose hosts without probing the cluster:
+Choose hosts without probing the cluster: hosts the user named, else
+`best-ghc --cached-only` (reads a cache file, no network) and the next few
+numbers after it. Connect to each once:
 
-1. hosts that already have a running master (`ssh -O check ghcNN`), else
-2. hosts the user named, and ask them to open masters with `ghc --host <N> true`.
+```bash
+ssh -o BatchMode=yes -o ConnectTimeout=10 ghc41 true
+```
 
 Individual hosts are often down: no SSH answer, or
 `kex_exchange_identification: Connection closed by remote host`. That host is
-unusable, not the network; ask for a different host number rather than trying
-neighbours. If fewer hosts come up than planned, run with fewer.
+unusable, not the network. Replace it with one other named host at most once
+per pool slot; if fewer hosts come up than planned, run with fewer. A first
+visit to a host records its host key (`StrictHostKeyChecking accept-new`); a
+*changed* host key is refused, so report it rather than editing
+`known_hosts`.
 
 Then check each host once over its master:
 
 ```bash
-ssh ghc27 'nproc; cat /proc/loadavg; who; df -h /tmp | tail -1'
+ssh ghc41 'nproc; cat /proc/loadavg; who; df -h /tmp | tail -1'
 ```
 
 The first time in a session, also check the platform and tools
-(`. /etc/os-release; echo $PRETTY_NAME`, compiler versions). There is no sudo;
-install user toolchains (rustup, uv, nvm) under the home directory only if the
-user agrees, and watch the AFS quota (`fs lq ~`).
+(`. /etc/os-release; echo $PRETTY_NAME`, compiler versions; ghc41 was Ubuntu
+24.04 with 8 cores). There is no sudo. If a toolchain is missing, install it
+under `/tmp/$USER` (for example `RUSTUP_HOME`/`CARGO_HOME` there) only if the
+user agrees; it is per-host and may be wiped.
 
 ### 3. Ship the code
 
-The home directory is AFS and shared by every GHC host, but AFS is slow for
-builds and has a small quota. Build on each host's local disk:
+Key logins cannot use the AFS home, so copy the code to each host's local
+disk:
 
 ```bash
 rsync -az --delete \
   --exclude .git --exclude target --exclude node_modules --exclude .env \
-  ./ ghc27:/tmp/$USER/<project>/
+  ./ ghc41:/tmp/$USER/<project>/
 ```
 
 Exclude secrets (`.env`, keys, tokens, credential files) and build outputs.
@@ -110,8 +119,8 @@ Run each host's share as a background Bash job with a log file, so the agent
 is not blocked and the output survives:
 
 ```bash
-ssh ghc27 'cd /tmp/$USER/<project> && nice -n 10 make -j$(( $(nproc) / 2 ))' \
-  > "$TMPDIR/ghc27.log" 2>&1
+ssh ghc41 'cd /tmp/$USER/<project> && nice -n 10 make -j$(( $(nproc) / 2 ))' \
+  > "$TMPDIR/ghc41.log" 2>&1
 ```
 
 For sharded work, give each host a fixed shard (`--shard 1/4`,
@@ -125,9 +134,9 @@ rerun it elsewhere in the pool; do not grow the pool to compensate.
 ### 5. Collect and clean up
 
 ```bash
-rsync -az ghc27:/tmp/$USER/<project>/<artifacts> ./<local-dir>/
-ssh ghc27 'pkill -u $USER -f "<project>"; rm -rf /tmp/$USER/<project>'
-ssh -O exit ghc27
+rsync -az ghc41:/tmp/$USER/<project>/<artifacts> ./<local-dir>/
+ssh ghc41 'pkill -u $USER -f "<project>"; rm -rf /tmp/$USER/<project>'
+ssh -O exit ghc41
 ```
 
 Kill only your own processes for this task, delete the `/tmp` copy unless the
@@ -138,5 +147,7 @@ which shards and where the logs and artifacts are.
 
 - `~/bin/best-ghc --cached-only`: print the last cached good host, no network.
 - `~/bin/ghcfs`: mount the AFS home over sshfs (interactive user tool).
-- `~/bin/ghc-proxy`, `~/bin/sshpass-ssh`: password-based jump helpers for
-  `linux-*` hosts. Agents must not use them.
+- `~/bin/ghc-proxy`, `~/bin/sshpass-ssh`, fish `ghc`: password-based login
+  helpers for the user. Agents must not use them.
+- `~/sshpub` in AFS: revoke agent access by deleting
+  `~/sshpub/authorized_keys` (needs a password login with AFS tokens).
