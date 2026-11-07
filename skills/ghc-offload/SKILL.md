@@ -58,9 +58,19 @@ Kerberos (GSSAPI) first, and enables `ControlMaster auto` with
 klist   # is there an ANDREW.CMU.EDU ticket?
 ```
 
-If there is no valid ticket and no live master, ask the user to run
-`kinit yupeit@ANDREW.CMU.EDU` (or `ssh ghcNN` once) in their own terminal. Do
-not try to authenticate on their behalf.
+A launchd agent (`edu.cmu.andrew.krb-keepalive`, script `~/bin/krb-keepalive`,
+log `~/Library/Logs/krb-keepalive.log`) renews the ticket every 4 hours and
+re-obtains it from the Keychain password when renewal is no longer possible.
+If `klist` shows no ticket, run `launchctl kickstart gui/$(id -u)/edu.cmu.andrew.krb-keepalive`
+once and read the log. If the log says the password was rejected, stop and ask
+the user to run `kinit --keychain --renewable yupeit@ANDREW.CMU.EDU` themselves.
+Never handle the password.
+
+GHC hosts drop SSH from off-campus addresses before the handshake
+(`kex_exchange_identification: Connection closed by remote host`). That is a
+network problem, not an auth problem: a valid ticket does not help. Off campus,
+the user must connect the CMU VPN (or provide a working jump host) first; ask
+rather than trying other routes.
 
 ### 2. Pick a small pool by name
 
