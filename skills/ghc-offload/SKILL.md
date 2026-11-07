@@ -50,47 +50,34 @@ These are not tuning knobs; raise one only when the user says so in chat.
 
 ### 1. Authenticate once
 
-Local `~/.ssh/config` already maps `ghcNN` to `ghcNN.ghc.andrew.cmu.edu`, uses
-Kerberos (GSSAPI) first, and enables `ControlMaster auto` with
-`ControlPersist 4h`, so the first successful `ssh` becomes a reusable master.
+Local `~/.ssh/config` maps `ghcNN` to `ghcNN.ghc.andrew.cmu.edu` and enables
+`ControlMaster auto` with `ControlPersist 4h`, so one authenticated connection
+per host becomes a master that later `ssh`/`rsync` calls reuse without auth.
+
+GHC sshd accepts only password login in practice: Kerberos (GSSAPI) is
+rejected even with a valid ticket. Agents do not authenticate. The user opens
+the masters with their own `ghc` fish function (`ghc --host 41 true`), which
+logs in with their password; the agent only reuses masters that exist:
 
 ```bash
-klist   # is there an ANDREW.CMU.EDU ticket?
+ssh -O check ghc41   # "Master running" means usable without auth
 ```
 
-A launchd agent (`edu.cmu.andrew.krb-keepalive`, script `~/bin/krb-keepalive`,
-log `~/Library/Logs/krb-keepalive.log`) renews the ticket every 4 hours and
-re-obtains it from the Keychain password when renewal is no longer possible.
-If `klist` shows no ticket, run `launchctl kickstart gui/$(id -u)/edu.cmu.andrew.krb-keepalive`
-once and read the log. If the log says the password was rejected, stop and ask
-the user to run `kinit --keychain --renewable yupeit@ANDREW.CMU.EDU` themselves.
-Never handle the password.
-
-GHC hosts drop SSH from off-campus addresses before the handshake
-(`kex_exchange_identification: Connection closed by remote host`). That is a
-network problem, not an auth problem: a valid ticket does not help. Off campus,
-the user must connect the CMU VPN (or provide a working jump host) first; ask
-rather than trying other routes.
+If no master is running for a host the agent needs, ask the user to run
+`ghc --host <N> true` for it. Do not call `ghc` without `--host`: with an
+expired cache it probes ghc10–ghc50 to find the fastest host.
 
 ### 2. Pick a small pool by name
 
 Choose hosts without probing the cluster:
 
-1. hosts the user named, else
-2. `best-ghc --cached-only` (reads a cache file, no network) plus the next few
-   numbers after it, for example `ghc27 ghc28 ghc29 ghc30`.
+1. hosts that already have a running master (`ssh -O check ghcNN`), else
+2. hosts the user named, and ask them to open masters with `ghc --host <N> true`.
 
-Open a master per host and check it, one host at a time:
-
-```bash
-for h in ghc27 ghc28 ghc29 ghc30; do
-  ssh -o BatchMode=yes -o ConnectTimeout=10 -fN "$h" && ssh -O check "$h"
-done
-```
-
-`BatchMode=yes` makes a missing ticket fail fast instead of prompting. If a
-host fails for a non-auth reason (timeout, refused), replace it with one other
-named host at most once. If fewer hosts come up than planned, run with fewer.
+Individual hosts are often down: no SSH answer, or
+`kex_exchange_identification: Connection closed by remote host`. That host is
+unusable, not the network; ask for a different host number rather than trying
+neighbours. If fewer hosts come up than planned, run with fewer.
 
 Then check each host once over its master:
 
