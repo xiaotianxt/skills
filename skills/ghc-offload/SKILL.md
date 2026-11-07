@@ -105,6 +105,7 @@ Key logins cannot use the AFS home, so copy the code to each host's local
 disk:
 
 ```bash
+ssh ghc41 'mkdir -p -m 700 /tmp/$USER/<project>'   # rsync won't create parents
 rsync -az --delete \
   --exclude .git --exclude target --exclude node_modules --exclude .env \
   ./ ghc41:/tmp/$USER/<project>/
