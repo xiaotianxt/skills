@@ -98,7 +98,7 @@ Use raw tools when operating on an existing tab, debugging, uploading, or using 
 - `javascript_tool`: evaluate page JavaScript, optionally in a frame ID.
 - `read_console_messages`: best-effort cross-turn console primitive; prefer `browser.console.capture`.
 - `read_network_requests` and `get_response_body`: compatibility primitives; prefer `browser.network.capture`.
-- `file_upload`: after confirmation, set files on a file input by passing absolute local paths in `paths`; the browser reads them itself. To upload a screenshot or generated content, save it to a file first.
+- `file_upload`: after confirmation, choose files through the control a user clicks (`refId` of the upload button, drop zone, or input, even when the input is hidden; or `coordinate` when the control has no ref). Pass absolute local paths in `paths`; bro catches the chooser, so no OS dialog opens. Use `drop: true` for drop-only zones or when it reports `showOpenFilePicker`. Never `browser_click` an upload button to "open" a picker: the chooser is cancelled. To upload a screenshot or generated content, save it to a file first.
 - `computer`: screenshot and low-level input when DOM primitives are insufficient. Screenshots report CSS viewport/device-scale coordinate guidance. Real input temporarily emulates page focus without activating the target tab/window, then clears it (v1.1.2+). Screenshots and zoom do not require emulation. Physical foregrounding remains an explicit `tabs_activate` operation.
 
 For tab-targeted raw tools, pass `browserId` and `tabId` explicitly. Do not depend on the active tab.
