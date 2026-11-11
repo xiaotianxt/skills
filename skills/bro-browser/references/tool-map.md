@@ -98,7 +98,7 @@ Use raw tools when operating on an existing tab, debugging, uploading, or using 
 - `javascript_tool`: evaluate page JavaScript, optionally in a frame ID.
 - `read_console_messages`: best-effort cross-turn console primitive; prefer `browser.console.capture`.
 - `read_network_requests` and `get_response_body`: compatibility primitives; prefer `browser.network.capture`.
-- `file_upload` and `upload_image`: upload through a file input after confirmation.
+- `file_upload`: after confirmation, set files on a file input by passing absolute local paths in `paths`; the browser reads them itself. Use inline `fileName`/`mimeType`/base64 `data` only when the file is not on the browser's machine (for example an agent in a container). `upload_image`: upload a screenshot or image data through a file input.
 - `computer`: screenshot and low-level input when DOM primitives are insufficient. Screenshots report CSS viewport/device-scale coordinate guidance. Real input temporarily emulates page focus without activating the target tab/window, then clears it (v1.1.2+). Screenshots and zoom do not require emulation. Physical foregrounding remains an explicit `tabs_activate` operation.
 
 For tab-targeted raw tools, pass `browserId` and `tabId` explicitly. Do not depend on the active tab.
