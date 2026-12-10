@@ -2,9 +2,9 @@
 
 ## Token And Sandbox
 
-- Prefer macOS Keychain service `codex.canvas`, account `credential`, for the Canvas API token.
-- Use `keychain-secret get codex.canvas credential` in `CANVAS_TOKEN_COMMAND`.
-- If the Keychain entry is missing, import it once with `keychain-secret import-op codex.canvas credential 'op://Private/Canvas/credential'`.
+- The Canvas API token is `codex.canvas / credential` in 1Password `Dev Secrets`.
+- Use `secret get codex.canvas credential` in `CANVAS_TOKEN_COMMAND`.
+- If it is missing or expired, store a new one with `secret set codex.canvas credential` (value on stdin).
 - Never print the token or `Authorization: Bearer ...` header.
 
 ## Common Endpoints

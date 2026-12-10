@@ -143,10 +143,10 @@ failed
 
 ## Credential Rules
 
-Prefer Keychain for local-only credentials:
+Prefer `secret` (1Password `Dev Secrets`) for local-only credentials:
 
 ```bash
-keychain-secret get codex.mineru credential
+secret get codex.mineru credential
 ```
 
 The router also accepts:

@@ -11,19 +11,19 @@ For website login, read [references/browser-login.md](references/browser-login.m
 
 For passkeys or unsupported forms, keep 1Password enabled and use native UI as a fallback within the authorized login. Prefer the page-inline suggestion or observed username field—not a toolbar-first shortcut. `scripts/observe-login.py` is a bounded diagnostic helper, not a proven fix for current Peekaboo provider failures. An empty AX result or provider error is not proof of missing credentials.
 
-Use the local 1Password CLI only for scoped secret-management work. For local machine-only API keys on this Mac, prefer macOS Keychain through `keychain-secret` and use 1Password as an import/fallback source. Keep workflows local and avoid exposing secret values to chat, logs, files, source control, or command history.
+Use the local 1Password CLI only for scoped secret-management work. For local machine-only API keys on this Mac, use `secret get|set|check <service> <account>`: it stores them in the `Dev Secrets` vault as API Credentials titled `<service> / <account>` and authenticates with the `claude-mac` service account, so it never triggers an app prompt. Keep workflows local and avoid exposing secret values to chat, logs, files, source control, or command history.
 
 ## Default Rules
 
 - Use only the specific credential needed for the current task.
-- Prefer `keychain-secret get <service> <account>` for local API-key reads after a secret has been migrated to Keychain.
-- Prefer `keychain-secret import-op <service> <account> <op-ref>` for one-time migration from a known 1Password reference.
+- Prefer `secret get <service> <account>` for local API-key reads; store new ones with `secret set <service> <account>` (value on stdin).
+- The service account shares a 1,000-requests-per-day account budget: read once per run, never poll. Items outside `Dev Secrets` (for example in `Personal`) are invisible to it and need the desktop-app `op` flow below.
 - Prefer a user-provided `op://...` secret reference over searching vaults.
 - Do not enumerate vaults, accounts, or items unless the user asks or the reference is ambiguous.
 - Do not print, summarize, quote, or reveal secret values in chat or final responses.
 - Do not paste plaintext secrets into source files, `.env` files, logs, issues, PRs, commit messages, or shell history.
-- Prefer `op run` only for workflows that cannot use Keychain yet and accept environment variables.
-- Prefer templates with secret references plus `op inject` only when a real config file is required and Keychain is unsuitable; delete resolved files when no longer needed.
+- Prefer `op run` only for workflows that cannot use `secret` and accept environment variables.
+- Prefer templates with secret references plus `op inject` only when a real config file is required and `secret` is unsuitable; delete resolved files when no longer needed.
 - Avoid `op run --no-masking` and `op item get --reveal` unless the user explicitly asks to display a secret.
 - Treat service account tokens, exported `.env` files, one-time passwords, private keys, cookies, and raw item JSON as sensitive.
 
@@ -40,10 +40,10 @@ Use the local 1Password CLI only for scoped secret-management work. For local ma
 
 ### Inject A Secret Into A Command
 
-For local API keys, prefer Keychain:
+For local API keys, prefer `secret`:
 
 ```bash
-API_KEY="$(keychain-secret get codex.service credential)" my-command
+API_KEY="$(secret get codex.service credential)" my-command
 ```
 
 When the secret exists only in 1Password, ask for the secret reference, then run the target command without exposing the value:
@@ -60,7 +60,7 @@ op run --env-file .env.op -- npm run dev
 
 ### Read A Specific Secret
 
-Use `op read` only when the secret is not yet migrated to Keychain and must be passed to a local process that cannot consume `op run` references. Do not echo the value back to the user.
+Use `op read` only when the secret is not in `Dev Secrets` and must be passed to a local process that cannot consume `op run` references. Do not echo the value back to the user.
 
 ```bash
 op read 'op://Private/Service API/credential'
@@ -72,10 +72,10 @@ For `API_CREDENTIAL` items in this setup, the preferred field is `credential`:
 op read 'op://Private/<title-or-id>/credential'
 ```
 
-To migrate that item to Keychain:
+To make that item available to `secret`, copy it into `Dev Secrets` (value travels by pipe, never argv):
 
 ```bash
-keychain-secret import-op codex.service credential 'op://Private/<title-or-id>/credential'
+op read -n 'op://Private/<title-or-id>/credential' | secret set codex.service credential
 ```
 
 ### Create Or Update 1Password Items

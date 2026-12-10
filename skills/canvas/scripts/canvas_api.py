@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 DEFAULT_BASE_URL = "https://canvas.cmu.edu"
-DEFAULT_TOKEN_COMMAND = "keychain-secret get codex.canvas credential"
+DEFAULT_TOKEN_COMMAND = "secret get codex.canvas credential"
 STRING_ID_ACCEPT = "application/json+canvas-string-ids"
 RETRYABLE_HTTP_STATUS = {429, 500, 502, 503, 504}
 SENSITIVE_KEYS = {"access_token", "authorization", "token", "verifier"}

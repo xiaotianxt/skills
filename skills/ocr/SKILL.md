@@ -93,7 +93,7 @@ Use `--no-cloud` when confidentiality is unknown:
 ocr-doc file.pdf --no-cloud
 ```
 
-MinerU official API credentials are read from `MINERU_API_TOKEN` / `MINERU_TOKEN`, then Keychain service `codex.mineru`, account `credential`. Never print the token.
+MinerU official API credentials are read from `MINERU_API_TOKEN` / `MINERU_TOKEN`, then `secret get codex.mineru credential` (1Password `Dev Secrets`). Never print the token.
 
 ## MinerU Local Lessons
 

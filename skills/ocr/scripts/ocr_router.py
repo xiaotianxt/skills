@@ -265,7 +265,7 @@ def confirm_cloud_upload(path_or_url: str, service: str, args: argparse.Namespac
 
 
 def keychain_secret(service: str, account: str) -> str | None:
-    tool = shutil.which("keychain-secret")
+    tool = shutil.which("secret")
     if not tool:
         return None
     proc = subprocess.run(

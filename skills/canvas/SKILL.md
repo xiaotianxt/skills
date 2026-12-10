@@ -1,6 +1,6 @@
 ---
 name: canvas
-description: "Use when Codex needs to work with Canvas LMS / Instructure through the Canvas API: listing courses, finding course IDs, reading syllabi, assignments, modules, pages, files, submissions, grades, rubrics, due dates, or calculating current/final/maximum course grades. Also use when a user asks to submit Canvas assignments or download Canvas course materials, while keeping Canvas tokens in macOS Keychain or environment variables."
+description: "Use when Codex needs to work with Canvas LMS / Instructure through the Canvas API: listing courses, finding course IDs, reading syllabi, assignments, modules, pages, files, submissions, grades, rubrics, due dates, or calculating current/final/maximum course grades. Also use when a user asks to submit Canvas assignments or download Canvas course materials, while keeping Canvas tokens in 1Password Dev Secrets (read with `secret`) or environment variables."
 ---
 
 # Canvas
@@ -14,18 +14,17 @@ Canvas-specific data gathering and grade calculations.
 ## Authentication
 
 - Default CMU Canvas base URL: `https://canvas.cmu.edu`.
-- Prefer a token in macOS Keychain at service `codex.canvas`, account `credential`.
-- Use `CANVAS_TOKEN_COMMAND='keychain-secret get codex.canvas credential'` or a local script that reads the same Keychain entry.
-- One-time migration from 1Password, when needed: `keychain-secret import-op codex.canvas credential 'op://Private/Canvas/credential'`.
+- The token lives in 1Password `Dev Secrets` as `codex.canvas / credential`.
+- Use `CANVAS_TOKEN_COMMAND='secret get codex.canvas credential'` (the script's default).
 - Do not print Canvas tokens, auth headers, raw cookies, or secret values.
-- Use 1Password only as a scoped import/fallback source when the Keychain entry is missing.
+- To replace an expired token: `pbpaste | secret set codex.canvas credential`.
 
 ## Bundled CLI
 
 Use `scripts/canvas_api.py` from this skill. Resolve it relative to this
 `SKILL.md` and invoke that absolute path; never search old course directories
 for a helper. The script uses only the Python standard library and defaults to
-the Keychain token command above.
+the `secret` token command above.
 
 ```bash
 CANVAS_API="<absolute path to this skill>/scripts/canvas_api.py"
